@@ -10,6 +10,8 @@ import 'style-loader!angular2-toaster/toaster.css';
 
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+
 import { SocialApiService } from '../../services/social/api/api.service';
 import { WhatsappService } from '../../services/whatsapp/whatsapp.service';
 
@@ -41,15 +43,22 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 	loading = false;
 
 	messageForm: FormGroup;
-	// status: string = 'DISCONNECTED';
-	status: string = 'CONNECTED';
-	qrCode: string = '';
+	status: string = 'DISCONNECTED';
+	// status: string = 'CONNECTED';
+	qrCode: SafeResourceUrl;
 	isLoading: boolean = false;
 	isSending: boolean = false;
 	sendProgress: number = 0;
 	selectedFiles: File[] = [];
 
 	private statusIntervalId: any;
+
+	// Nuevas variables para el control de Clientes/Proveedores
+	tipoContactoSeleccionado: 'clientes' | 'proveedores' = 'clientes';
+	listaModal: any[] = []; // Guardará objetos con la estructura: { id, nombre, telefono, seleccionado: boolean }
+	loadingModal: boolean = false;
+	filtroModal: string = ''; // Para filtrar en la vista
+	soloEnviaFotos: boolean = false; // Controla el filtro de fotos de proveedores
 
 	constructor( 
 		private _location: Location,
@@ -59,7 +68,8 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 		private modalService: NgbModal,
 		private toasterService: ToasterService,
 		private whatsappService: WhatsappService,
-    	private fb: FormBuilder
+    	private fb: FormBuilder,
+		private sanitizer: DomSanitizer
 		
 	)
 	{
@@ -72,9 +82,9 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 		//this.themeService.changeTheme('cosmic');
 		this.themeService.changeTheme('default');
 
-		// this.checkStatus();
-		// // Verificar estado cada 10 segundos
-		// this.statusIntervalId = setInterval(() => this.checkStatus(), 10000);
+		this.checkStatus();
+		// Verificar estado cada 10 segundos
+		this.statusIntervalId = setInterval(() => this.checkStatus(), 10000);
 	}
 
 	ngOnDestroy() {
@@ -130,9 +140,9 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 
 	createForm() {
 		this.messageForm = this.fb.group({
-		contacts: this.fb.array([]),
-		message: ['', Validators.required],
-		files: [[]]
+			contacts: this.fb.array([]),
+			message: ['', Validators.required],
+			files: [[]]
 		});
 	}
 
@@ -142,8 +152,8 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 
 	addContact() {
 		const contactGroup = this.fb.group({
-		user: ['', Validators.required],
-		numero: ['', [Validators.required, Validators.pattern('^[0-9]+$')]]
+			nombre: ['', Validators.required],
+			telefono: ['', [Validators.required, Validators.pattern('^[0-9]+$')]]
 		});
 		this.contacts.push(contactGroup);
 	}
@@ -160,14 +170,14 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 		reader.onload = (e: any) => {
 			const csv = e.target.result as string;
 			const lines = csv.split('\n');
-			// Asumiendo formato: user,numero
+			// Asumiendo formato: nombre,telefono
 			lines.forEach(line => {
 			if (line.trim()) {
-				const [user, numero] = line.split(',');
-				if (user && numero) {
+				const [nombre, telefono] = line.split(',');
+				if (nombre && telefono) {
 				this.contacts.push(this.fb.group({
-					user: user.trim(),
-					numero: numero.trim()
+					nombre: nombre.trim(),
+					telefono: telefono.trim()
 				}));
 				}
 			}
@@ -208,52 +218,61 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 	// Enviar mensajes masivos
 	async sendBulkMessages() {
 		if (this.messageForm.invalid) {
-		alert('Por favor completa todos los campos requeridos');
-		return;
+			this.showToast('warning', 'Warning!', 'Por favor completa todos los campos requeridos');
+			return;
 		}
 
 		if (this.status !== 'CONNECTED') {
-		alert('WhatsApp no está conectado. Por favor inicia sesión primero.');
-		return;
+			this.showToast('error', 'Erro!', 'WhatsApp no está conectado. Por favor inicia sesión primero.');
+			return;
 		}
 
 		this.isSending = true;
 		this.sendProgress = 0;
+		this.loading = true;
 
 		try {
-		const contacts = this.messageForm.get('contacts').value;
-		const message = this.messageForm.get('message').value;
-		const files = await this.prepareFiles();
+			const contacts = this.messageForm.get('contacts').value;
+			const message = this.messageForm.get('message').value;
+			const files = await this.prepareFiles();
 
-		this.whatsappService.sendBulkMessages(contacts, message, files)
-			.subscribe(
-			response => {
-				console.log('Envío iniciado:', response);
-				alert('El envío masivo ha comenzado en segundo plano');
-				this.isSending = false;
-			},
-			error => {
-				console.error('Error al enviar:', error);
-				alert('Error al iniciar el envío masivo');
-				this.isSending = false;
-			}
+			this.whatsappService.sendBulkMessages(contacts, message, files)
+				.subscribe(
+				response => {
+					console.log('Envío iniciado:', response);
+					this.showToast('info', 'Info', 'El envío masivo ha comenzado en segundo plano');
+					this.isSending = false;
+					this.loading = false;
+
+					this.messageForm.setControl('contacts', this.fb.array([]));
+					this.messageForm.get('message').reset();
+					this.selectedFiles = [];
+				},
+				error => {
+					console.error('Error al enviar:', error);
+					this.showToast('error', 'Erro!', 'Error al iniciar el envío masivo');
+					this.isSending = false;
+					this.loading = false;
+				}
 			);
 		} catch (error) {
-		console.error('Error preparando archivos:', error);
-		this.isSending = false;
+			console.error('Error preparando archivos:', error);
+			this.isSending = false;
+			this.loading = false;
 		}
 	}
 
 	// Verificar estado de la conexión
 	checkStatus() {
 		this.whatsappService.getStatus().subscribe(
-		(response: any) => {
-			this.status = response.status;
-			if (response.status === 'WAITING_QR') {
-			this.qrCode = response.qr;
-			}
-		},
-		error => console.error('Error checking status:', error)
+			(response: any) => {
+				this.status = response.status;
+				if (response.status === 'WAITING_QR') {
+					const base64Image = 'data:image/png;base64,' + response.qr;
+          			this.qrCode = this.sanitizer.bypassSecurityTrustResourceUrl(base64Image);
+				}
+			},
+			error => console.error('Error checking status:', error)
 		);
 	}
 
@@ -261,15 +280,15 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 	login() {
 		this.isLoading = true;
 		this.whatsappService.login().subscribe(
-		(response: any) => {
-			console.log('Login response:', response);
-			this.isLoading = false;
-			this.checkStatus();
-		},
-		error => {
-			console.error('Login error:', error);
-			this.isLoading = false;
-		}
+			(response: any) => {
+				console.log('Login response:', response);
+				this.isLoading = false;
+				this.checkStatus();
+			},
+			error => {
+				console.error('Login error:', error);
+				this.isLoading = false;
+			}
 		);
 	}
 
@@ -279,14 +298,14 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 		this.isLoading = true;
 		this.whatsappService.resetSession().subscribe(
 			(response: any) => {
-			console.log('Reset response:', response);
-			this.isLoading = false;
-			this.status = 'DISCONNECTED';
-			this.qrCode = '';
+				console.log('Reset response:', response);
+				this.isLoading = false;
+				this.status = 'DISCONNECTED';
+				this.qrCode = '';
 			},
 			error => {
-			console.error('Reset error:', error);
-			this.isLoading = false;
+				console.error('Reset error:', error);
+				this.isLoading = false;
 			}
 		);
 		}
@@ -298,17 +317,177 @@ export class BulkMessageComponent implements OnInit, OnDestroy {
 		this.isLoading = true;
 		this.whatsappService.stopSession().subscribe(
 			(response: any) => {
-			console.log('Stop response:', response);
-			this.isLoading = false;
-			this.status = 'DISCONNECTED';
+				console.log('Stop response:', response);
+				this.isLoading = false;
+				this.status = 'DISCONNECTED';
 			},
 			error => {
-			console.error('Stop error:', error);
-			this.isLoading = false;
+				console.error('Stop error:', error);
+				this.isLoading = false;
 			}
 		);
 		}
 	}
+
+	//#region contactos modal
+
+	/**
+	 * Abre la modal y gatilla la carga de datos correspondiente
+	 */
+	abrirModalContactos(modal: any, tipo: 'clientes' | 'proveedores') {
+		this.tipoContactoSeleccionado = tipo;
+		this.listaModal = [];
+		this.filtroModal = '';
+		this.soloEnviaFotos = false;
+		this.loadingModal = true;
+
+		// Abrimos la modal usando NgbModal
+		this.modalService.open(modal, { size: 'lg', backdrop: 'static' });
+
+		if (tipo === 'clientes') {
+			this.cargarClientes();
+		} else {
+			this.cargarProveedores();
+		}
+	}
+
+	/**
+	 * Carga los clientes filtrados desde el backend
+	 */
+	private cargarClientes() {
+
+		this.loading = true;
+		const that   = this;
+
+		this.api_serv.getQuery(`plaza_vestido/suppliers/contactos/cliente`)
+		.subscribe({
+			next(response: any) {
+
+				// Mapeamos al formato estandarizado para la tabla de la modal
+				that.listaModal = response.data.map((c: any) => ({
+					nombre: c.nombre || 'Sin Nombre',
+					telefono: c.telefono || '',
+					seleccionado: false
+				})).filter((c : any) => c.telefono); // Descartar los que no tengan número
+
+				that.loadingModal = false;
+				that.loading = false;
+			},
+			error(msg) {
+				that.loadingModal = false;
+				that.loading = false;
+				that.tratarError(msg);
+			}
+		});
+	}
+
+	/**
+	 * Carga los proveedores desde el backend
+	 */
+	private cargarProveedores() {
+
+		this.loading = true;
+		const that   = this;
+
+		this.api_serv.getQuery(`plaza_vestido/suppliers/contactos/proveedor`)
+		.subscribe({
+			next(response: any) {
+
+				// Mapeamos al formato estandarizado para la tabla de la modal
+				that.listaModal = response.data.map((c: any) => ({
+					nombre: c.nombre || 'Sin Nombre',
+					telefono: c.telefono || '',
+					seleccionado: false,
+					envia_fotos: c.envia_fotos || false
+				})).filter((c : any) => c.telefono); // Descartar los que no tengan número
+
+				that.loadingModal = false;
+				that.loading = false;
+			},
+			error(msg) {
+				that.loadingModal = false;
+				that.loading = false;
+				that.tratarError(msg);
+			}
+		});
+	}
+
+	/**
+	 * Lógica del checkbox maestro afectando solo a los elementos VISIBLES
+	 */
+	toggleSeleccionarTodosFiltrados(status: boolean) {
+		this.listaModalFiltrada.forEach(item => item.seleccionado = status);
+	}
+
+	/**
+	 * Evalúa si todos los elementos visibles/cargados están marcados
+	 */
+	isTodosFiltradosSeleccionados(): boolean {
+		const filtrados = this.listaModalFiltrada;
+		if (filtrados.length === 0) return false;
+		return filtrados.every(item => item.seleccionado);
+	}
+
+	/**
+	 * Cuenta los registros checkeados actualmente
+	 */
+	obtenerContadorSeleccionados(): number {
+		return this.listaModal.filter(item => item.seleccionado).length;
+	}
+
+	/**
+	 * Pasa los elementos seleccionados al FormArray principal del formulario masivo
+	 */
+	confirmarSeleccion(closeFn: Function) {
+		const seleccionados = this.listaModal.filter(item => item.seleccionado);
+
+		if (seleccionados.length === 0) {
+		this.showToast('warning', 'Atención', 'No has seleccionado ningún contacto.');
+		return;
+		}
+
+		// Opcional: Si deseas limpiar la lista anterior antes de cargar los nuevos, descomenta la siguiente línea:
+		this.messageForm.setControl('contacts', this.fb.array([]));
+
+		seleccionados.forEach(contacto => {
+			// Validamos y limpiamos el número (solo dígitos por el patrón del FormBuilder)
+			const numeroLimpio = contacto.telefono.replace(/\D/g, '');
+
+			this.contacts.push(this.fb.group({
+				nombre: [contacto.nombre, Validators.required],
+				telefono: [numeroLimpio, [Validators.required, Validators.pattern('^[0-9]+$')]]
+			}));
+		});
+
+		this.showToast('success', 'Éxito', `${seleccionados.length} contactos agregados a la lista.`);
+		closeFn('Aceptar click'); // Cierra la modal limpiamente
+	}
+
+	/**
+	 * Devuelve la lista de contactos del modal filtrada en tiempo real
+	 */
+	get listaModalFiltrada(): any[] {
+		if (!this.listaModal) return [];
+		
+		let lista = this.listaModal;
+
+		// 1. Filtro específico para proveedores que envían fotos
+		if (this.tipoContactoSeleccionado === 'proveedores' && this.soloEnviaFotos) {
+			lista = lista.filter(item => item.envia_fotos === true || item.envia_fotos === 1 || item.envia_fotos === 'Sí');
+		}
+
+		// 2. Filtro por texto (Nombre o Teléfono)
+		if (!this.filtroModal || !this.filtroModal.trim()) return lista;
+		
+		const busqueda = this.filtroModal.toLowerCase().trim();
+		return lista.filter(item => {
+			const nombreValido = item.nombre ? item.nombre.toLowerCase().includes(busqueda) : false;
+			const telefonoValido = item.telefono ? item.telefono.includes(busqueda) : false;
+			return nombreValido || telefonoValido;
+		});
+	}
+
+	//#endregion
 
 
 }

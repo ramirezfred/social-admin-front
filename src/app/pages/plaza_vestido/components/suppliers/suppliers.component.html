@@ -40,6 +40,7 @@
                 <th >Contacto</th>
                 <th >Email</th>
                 <th >Teléfono</th>
+                <th >Envía fotos</th>
                 <th >Acciones</th>
                 </tr>
             </thead>  
@@ -52,6 +53,12 @@
                 <td >{{ item.contacto ? item.contacto : '-' }}</td>
                 <td >{{ item.email ? item.email : '-' }}</td>
                 <td >{{ item.telefono ? item.telefono : '-' }}</td>
+                <td >
+                    <nb-checkbox [(ngModel)]="item.envia_fotos" (change) = "ChangeStatus(item)" style="cursor:pointer;">
+                        <div *ngIf="!item.envia_fotos">No</div>
+                        <div *ngIf="item.envia_fotos">Sí</div>
+                    </nb-checkbox>
+                </td>
                 <td >
                     <button *ngIf="userRole === 1"
                         style="margin-top: 4px;" type="button" 

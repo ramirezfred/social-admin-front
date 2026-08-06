@@ -108,10 +108,15 @@
   margin: 10px 0;
 }
 
-.add-actions button {
+.add-contact {
   background: #28a745;
-  color: white;
-  cursor: pointer;
+  color: #ffffff;
+}
+
+.add-contact:hover {
+    color: #ffffff;
+    background-color: #39b456;
+    border-color: transparent;
 }
 
 .message-section textarea {

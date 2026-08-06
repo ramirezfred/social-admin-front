@@ -654,4 +654,44 @@ export class SuppliersComponent implements OnInit {
 
   //#endregion
 
+
+  ChangeStatus(obj : any){
+    this.setStatus(obj);
+  }
+
+  setStatus(obj : any){
+
+    let status_aux = null;
+
+    if(!obj.envia_fotos){
+      status_aux = 0;
+    }else if(obj.envia_fotos){
+      status_aux = 1;
+    }
+
+    this.loading = true;
+    //this.showToast('info', 'Info!', 'Consultando...');
+    
+    var datos = {
+      envia_fotos : status_aux,
+    };
+
+    var that = this;
+
+    this.api_serv.putQuery(`plaza_vestido/suppliers/${obj.id}`, datos)
+    .subscribe({
+      next(data : any) {
+        console.log(data);
+
+        that.loading = false;
+        //that.showToast('success', 'Success!', data.message);      
+
+      },
+      error(msg) {
+        console.log(msg);
+        that.loading = false;
+        that.tratarError(msg);
+      }
+    });
+  }
 }

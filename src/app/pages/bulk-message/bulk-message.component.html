@@ -18,7 +18,7 @@
             <!-- Mostrar QR si está esperando escaneo -->
             <div *ngIf="status === 'WAITING_QR'" class="qr-container">
               <h4>Escanea el código QR con WhatsApp:</h4>
-              <img [src]="'data:image/png;base64,' + qrCode" alt="QR Code" />
+              <img [src]="qrCode" alt="QR Code" />
               <p>O escanea el QR que aparece en la consola del servidor</p>
             </div>
 
@@ -44,22 +44,30 @@
               <!-- Lista de contactos -->
               <div class="contacts-section">
                 <h4>Contactos</h4>
-                <div formArrayName="contacts">
+                <div formArrayName="contacts" style="max-height: 200px; overflow-y: auto;">
                   <div *ngFor="let contact of contacts.controls; let i = index" 
                       [formGroupName]="i" class="contact-item">
-                    <input formControlName="user" placeholder="Nombre" />
-                    <input formControlName="numero" placeholder="Número (ej: 584141234567)" />
+                    <input formControlName="nombre" placeholder="Nombre" />
+                    <input formControlName="telefono" placeholder="Teléfono (ej: 5217751025505)" />
                     <button type="button" (click)="removeContact(i)">✕</button>
                   </div>
                 </div>
                 
                 <div class="add-actions">
-                  <button type="button" class="btn btn-tn" (click)="addContact()">+ Agregar Contacto</button>
-                  <div class="file-upload">
+
+                  <button type="button" class="btn btn-tn btn-success" (click)="abrirModalContactos(modalContactos, 'clientes')">
+                    <i class="fa fa-users"></i> Clientes (Con Órdenes Pagadas)
+                  </button>
+                  <button type="button" class="btn btn-tn btn-info" (click)="abrirModalContactos(modalContactos, 'proveedores')">
+                    <i class="fa fa-truck"></i> Proveedores
+                  </button>
+
+                  <button type="button" class="btn btn-tn add-contact" (click)="addContact()">+ Agregar Contacto</button>
+                  <!-- <div class="file-upload">
                     <label for="csvFile">Cargar CSV:</label>
                     <input type="file" id="csvFile" accept=".csv" 
                           (change)="loadContactsFromCSV($event)" />
-                  </div>
+                  </div> -->
                 </div>
               </div>
 
@@ -80,12 +88,12 @@
 
               <!-- Enviar -->
               <div class="submit-section">
-                <button type="submit" class="btn btn-tn btn-info" [disabled]="isSending || messageForm.invalid">
+                <button type="submit" class="btn btn-tn btn-info" [disabled]="isSending || messageForm.invalid || contacts.length === 0">
                   {{ isSending ? 'Enviando...' : 'Enviar Mensajes' }}
                 </button>
-                <div *ngIf="isSending" class="progress-bar">
+                <!-- <div *ngIf="isSending" class="progress-bar">
                   <div class="progress" [style.width.%]="sendProgress"></div>
-                </div>
+                </div> -->
               </div>
             </form>
           </div>
@@ -96,6 +104,81 @@
 
   </div>
 </div>
+
+<ng-template #modalContactos id="modalContactos" let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">
+        Seleccionar {{ tipoContactoSeleccionado }}
+    </h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+
+    <div class="row mb-3" *ngIf="listaModal.length > 0">
+      <div class="col">
+        <input type="text" class="form-control" placeholder="Buscar por nombre o número..." [(ngModel)]="filtroModal" />
+      </div>
+      
+      <div class="col-auto d-flex align-items-center" *ngIf="tipoContactoSeleccionado === 'proveedores'">
+        <div class="custom-control custom-checkbox custom-control-inline">
+          <input type="checkbox" id="checkFotos" class="custom-control-input" [(ngModel)]="soloEnviaFotos" />
+          <label class="custom-control-label font-weight-bold text-success" for="checkFotos">
+            <i class="fa fa-image"></i> Solo los que envían fotos
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="loadingModal" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2">Cargando listado...</p>
+    </div>
+
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;" *ngIf="!loadingModal && listaModal.length > 0">
+      <table class="table table-sm table-striped table-hover">
+        <thead>
+          <tr>
+            <th width="40" class="text-center">
+              <input type="checkbox" [checked]="isTodosFiltradosSeleccionados()" (change)="toggleSeleccionarTodosFiltrados($event.target.checked)" />
+            </th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th *ngIf="tipoContactoSeleccionado === 'proveedores'">Envía Fotos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of listaModalFiltrada">
+            <td class="text-center">
+              <input type="checkbox" [checked]="item.seleccionado" (change)="item.seleccionado = $event.target.checked" />
+            </td>
+            <td>{{ item.nombre }}</td>
+            <td>{{ item.telefono }}</td>
+            <td *ngIf="tipoContactoSeleccionado === 'proveedores'">
+              <span class="badge" [ngClass]="item.envia_fotos ? 'badge-success' : 'badge-secondary'">
+                {{ item.envia_fotos ? 'Sí' : 'No' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loadingModal && listaModal.length === 0" class="alert alert-info text-center">
+      No se encontraron registros disponibles.
+    </div>
+    
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click')">Cancelar</button>
+    <button type="button" class="btn btn-tn btn-info" [disabled]="loadingModal" (click)="confirmarSeleccion(c)">
+      Aceptar ({{ obtenerContadorSeleccionados() }})
+    </button>
+  </div>
+</ng-template>
+
+<toaster-container [toasterconfig]="config"></toaster-container>
 
 <div class="my-container">
     <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '4px' }"></ngx-loading>
