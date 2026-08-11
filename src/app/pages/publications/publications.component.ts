@@ -4,6 +4,7 @@ import { NbSpinnerService, NbThemeService } from '@nebular/theme';
 
 import { CatalogoComponent } from './components/catalogo/catalogo.component';
 import { ListaComponent } from './components/lista/lista.component';
+import { PublicationLinksComponent } from './components/publication-links/publication-links.component';
 
 @Component({
   selector: 'app-publications',
@@ -32,6 +33,7 @@ export class PublicationsComponent implements OnInit {
 
   @ViewChild(CatalogoComponent) CatalogoC: CatalogoComponent;
   @ViewChild(ListaComponent) ListaC: ListaComponent;
+  @ViewChild(PublicationLinksComponent) PublicationLinksC: PublicationLinksComponent;
 
   // Variable para guardar temporalmente el ID
   idPublicacionParaEditar: any = null;
@@ -57,6 +59,9 @@ export class PublicationsComponent implements OnInit {
       this.CatalogoC.initComponent();
     }
     this.selectedTab4 = tab === 4;
+    if(tab === 4){
+      this.PublicationLinksC.initComponent();
+    }
   }
 
   //#region Editar publicaciones

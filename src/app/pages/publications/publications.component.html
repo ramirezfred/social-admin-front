@@ -26,12 +26,12 @@
                 (click)="selectTab(3)">
               Catálogo
             </a>
-            <!-- <a [ngClass]="{'nav-item nav-link active': selectedTab4, 'nav-item nav-link': !selectedTab4}"
+            <a [ngClass]="{'nav-item nav-link active': selectedTab4, 'nav-item nav-link': !selectedTab4}"
                 style="cursor: pointer;" id="nav-tab4" data-toggle="tab"
                 role="tab" aria-controls="nav-4" aria-selected="true"
                 (click)="selectTab(4)">
-              Wa Sender
-            </a> -->
+              Links
+            </a>
           </div>
         </nav>
 
@@ -57,10 +57,11 @@
             <br>
             <app-catalogo></app-catalogo>
           </div>
-          <!-- <div [ngClass]="{'tab-pane fade show active': selectedTab4, 'tab-pane fade': !selectedTab4}"
+          <div [ngClass]="{'tab-pane fade show active': selectedTab4, 'tab-pane fade': !selectedTab4}"
             id="nav-4" role="tabpanel" aria-labelledby="nav-tab4">
             <br>
-          </div> -->
+            <app-publication-links></app-publication-links>
+          </div>
         </div>
 
       </nb-card-body>

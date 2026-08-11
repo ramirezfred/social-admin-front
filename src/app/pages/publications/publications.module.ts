@@ -8,6 +8,7 @@ import { ToasterModule } from 'angular2-toaster';
 import { ListaComponent } from './components/lista/lista.component';
 import { CrearComponent } from './components/crear/crear.component';
 import { CatalogoComponent } from './components/catalogo/catalogo.component';
+import { PublicationLinksComponent } from './components/publication-links/publication-links.component';
 
 // import { PublicationService } from '../../services/publications/publication.service';
 // import { SupplierService } from '../../services/publications/supplier.service';
@@ -32,7 +33,8 @@ import { CatalogoComponent } from './components/catalogo/catalogo.component';
     ...routedComponents,
     ListaComponent,
     CrearComponent,
-    CatalogoComponent
+    CatalogoComponent,
+    PublicationLinksComponent 
   ],
   providers: [
     // PublicationService,

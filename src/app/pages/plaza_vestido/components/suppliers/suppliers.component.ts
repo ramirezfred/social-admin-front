@@ -312,6 +312,7 @@ export class SuppliersComponent implements OnInit {
       direccion  : ['', [ Validators.maxLength(1000) ]  ],
       contacto  : ['', [ Validators.maxLength(250) ]  ],
       categoria  : ['', [ Validators.maxLength(250) ]  ],
+      tipo  : ['', [ Validators.maxLength(250) ]  ],
 
     });    
  
@@ -341,6 +342,10 @@ export class SuppliersComponent implements OnInit {
     return this.myForm.get('categoria').invalid && this.myForm.get('categoria').touched
   }
 
+  get tipoNoValido() {
+    return this.myForm.get('tipo').invalid && this.myForm.get('tipo').touched
+  }
+
   aCrear(): void {
     this.accion = 0;
     this.crearFormulario(0);
@@ -362,6 +367,7 @@ export class SuppliersComponent implements OnInit {
     this.myForm.patchValue({direccion : this.selectObj.direccion});
     this.myForm.patchValue({contacto : this.selectObj.contacto});
     this.myForm.patchValue({categoria : this.selectObj.categoria});
+    this.myForm.patchValue({tipo : this.selectObj.tipo});
 
     this.open(this.modalCrear);
   }
@@ -412,6 +418,7 @@ export class SuppliersComponent implements OnInit {
       direccion: this.myForm.value.direccion,
       contacto : this.myForm.value.contacto,
       categoria : this.myForm.value.categoria,
+      tipo : this.myForm.value.tipo,
     }
 
     var that = this;
@@ -451,6 +458,7 @@ export class SuppliersComponent implements OnInit {
       direccion: this.myForm.value.direccion,
       contacto : this.myForm.value.contacto,
       categoria : this.myForm.value.categoria,
+      tipo : this.myForm.value.tipo,
     }
 
     var that = this;

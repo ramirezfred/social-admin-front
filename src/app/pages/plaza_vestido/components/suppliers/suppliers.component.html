@@ -38,6 +38,7 @@
                 <th >Categoría</th>
                 <th >Razón social</th>
                 <th >Contacto</th>
+                <th >Tipo</th>
                 <th >Email</th>
                 <th >Teléfono</th>
                 <th >Envía fotos</th>
@@ -51,6 +52,7 @@
                 <td >{{ item.categoria ? item.categoria : '-' }}</td>
                 <td >{{ item.razon_social }}</td>
                 <td >{{ item.contacto ? item.contacto : '-' }}</td>
+                <td >{{ item.tipo ? item.tipo : '-' }}</td>
                 <td >{{ item.email ? item.email : '-' }}</td>
                 <td >{{ item.telefono ? item.telefono : '-' }}</td>
                 <td >
@@ -142,6 +144,15 @@
                     <label class="form-control-label" for="input-contacto">Contacto</label>
                     <input type="text" id="input-contacto" class="form-control" placeholder="Ej: Juan Pérez" formControlName="contacto" [class.is-invalid]="contactoNoValido">
                     <small *ngIf="contactoNoValido" style="color: #dc3545 !important;">
+                        Campo inválido
+                    </small>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <label class="form-control-label" for="input-tipo">Tipo</label>
+                    <input type="text" id="input-tipo" class="form-control" placeholder="Ej: Socio" formControlName="tipo" [class.is-invalid]="tipoNoValido">
+                    <small *ngIf="tipoNoValido" style="color: #dc3545 !important;">
                         Campo inválido
                     </small>
                 </div>

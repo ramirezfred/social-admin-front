@@ -1,0 +1,243 @@
+
+<div>
+    <br>
+    <div class="row">
+        <div class="col-12" style="text-align: right">
+            <button style="display: inline-block;" type="button" class="btn btn-icon btn-tn btn-primary" 
+                title="Refresh" (click)="refreshTabla()"> 
+                    <i class="fa fa-refresh icon-refresh"></i>
+            </button>
+        </div>
+    </div>
+    <br>
+    <div class="row">
+        <div class="col-12" style="text-align: right">
+        <button style="display: inline-block;" type="button" 
+            class="btn btn-tn btn-primary" title="Crear" 
+            (click)="aCrear()" [disabled]="userRole === 1 && userIdSel !== '1'">
+            Crear
+        </button>
+        </div>
+    </div>
+    <br>
+    <div class="form-row mb-3" *ngIf="userRole === 1">
+        <div class="col-md-4 offset-md-3 col-sm-12 form-group">
+        <label class="form-control-label" for="userIdSel">Filtrar por Vendedor:</label>
+        <select
+            class="form-control" id="userIdSel" 
+            [(ngModel)]="userIdSel" 
+            (change)="onEmpleadoChange($event.target.value)">
+            <option value="1">Mis Links (Admin)</option>
+            <option *ngFor="let emp of empleados" [value]="emp.id">
+                {{ emp.nombre }}
+            </option>
+        </select>
+        </div>
+        <div class="col-md-2 col-sm-12 form-group d-flex align-items-end">
+            <button 
+            class="btn btn-info btn-block btn-tn" 
+            (click)="limpiar()">
+            Limpiar
+            </button>
+        </div>
+    </div>
+    <br>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">    
+                <div class="input-group">
+                    <input placeholder="Buscar..." class="form-control" type="text" id="inputSupplier" [(ngModel)]="inputTermino" (ngModelChange)="FilterByTermino()"/> 
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="row" *ngIf="userRole === 1">
+        <div class="col-12"> 
+        <div class="alert alert-info d-flex align-items-center" role="alert">
+            <!-- Icono de información o usuario -->
+            <i class="fa fa-info-circle mr-2" aria-hidden="true"></i> 
+            <div>
+            Visualizando resultados de: <strong>{{ userNombreSel }}</strong>
+            </div>
+        </div>
+        </div>
+    </div>
+    <br>
+    <div class="row">
+        <div class="col-12"> 
+        <div class="table-responsive">
+            <table class="table">
+            <thead>
+                <tr>
+                <th >Nombre</th>
+                <th >Status</th>
+                <th >Inicio</th>
+                <th >Expira</th>
+                <th >Último uso</th>
+                <th >Acciones</th>
+                </tr>
+            </thead>  
+            <tbody>
+                <tr *ngFor="let item of items; let i = index" >
+                    
+                <td >{{ item.name }}</td>
+                <td >
+                    <nb-checkbox [(ngModel)]="item.status" (change) = "ChangeStatus(item)" style="cursor:pointer;">
+                        <div *ngIf="!item.status">Inactivo</div>
+                        <div *ngIf="item.status">Activo</div>
+                    </nb-checkbox>
+                </td>
+                <td >{{ item.starts_at | date: 'dd/MM/yyyy hh:mm a' }}</td>
+                <td >{{ item.expires_at | date: 'dd/MM/yyyy hh:mm a' }}</td>
+                <td >
+                    <span *ngIf="item.last_used_at">
+                        {{ item.last_used_at | date:'dd/MM/yyyy hh:mm a' }}
+                    </span>
+
+                    <span *ngIf="!item.last_used_at" class="text-muted">
+                        Nunca
+                    </span>
+                </td>
+                <td >
+                    <button 
+                        style="margin-top: 4px;" type="button" 
+                        class="btn btn-tn" title="Copiar Link"
+                        [style.background]="'#555'" 
+                        (click)="copiarLink(item)">
+                        Copiar Link
+                    </button>
+                    <button *ngIf="userId === item.user_id"
+                        style="margin-top: 4px;" type="button" 
+                        class="btn btn-tn btn-primary" title="Editar" 
+                        (click)="aEditar(item, i)">
+                        Editar
+                    </button>
+                    <button *ngIf="userId === item.user_id"
+                        style="background:#dc3545; color:#fff; margin-top: 4px;"
+                        type="button" class="btn btn-tn" title="Eliminar" 
+                        (click)="aEliminar(item, i)">
+                        Eliminar
+                    </button>
+                </td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+    <br>
+    <div class="row">
+        <div class="col-12"> 
+        <div class="btn-toolbar" role="toolbar" style="margin: 0;">
+            <div class="btn-group">
+            <label style="margin-top:10px">Página {{currentIndex}}/{{pageNumber}} </label>
+            </div>
+            <div class="btn-group pull-right">
+            <ul class="pagination" >
+                <li class="page-item" [ngClass]="{'disabled': (currentIndex == 1 || pageNumber == 0)}" ><a class="page-link"  (click)="prevPage()" >Atrás</a></li>
+                <li class="page-item" *ngFor="let page of pagesIndex"  [ngClass]="{'active': (currentIndex == page)}">
+                    <a class="page-link" (click)="setPage(page)"  >{{page}} </a>
+                </li>
+                <li class="page-item" [ngClass]="{'disabled': (currentIndex == pageNumber || pageNumber == 0)}" ><a class="page-link"   (click)="nextPage()" >Siguiente</a></li>
+            </ul>
+            </div>
+        </div> 
+        </div>
+    </div>
+</div>
+
+<ng-template #modalCrear id="modalCrear" let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Link</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    
+    <form autocomplete="off" [formGroup]="myForm">
+
+        <div class="row">
+            <div class="col-12">
+                <div class="form-group">
+                    <label class="form-control-label" for="input-nombre">Nombre</label>
+                    <input type="text" id="input-nombre" class="form-control" placeholder="Ej: Link Juan Pérez" formControlName="name" [class.is-invalid]="nameNoValido">
+                    <small *ngIf="nameNoValido" style="color: #dc3545 !important;">
+                        Campo requerido
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-group">
+
+                    <label>Fecha de inicio</label>
+
+                    <input
+                        type="datetime-local"
+                        class="form-control"
+                        formControlName="starts_at"
+                        [class.is-invalid]="starts_atNoValido">
+
+                    <small *ngIf="starts_atNoValido" style="color: #dc3545 !important;">
+                        Campo requerido
+                    </small>
+
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-group">
+
+                    <label>Fecha de expiración</label>
+
+                    <input
+                        type="datetime-local"
+                        class="form-control"
+                        formControlName="expires_at"
+                        [class.is-invalid]="expires_atNoValido">
+
+                    <small *ngIf="expires_atNoValido" style="color: #dc3545 !important;">
+                        Campo requerido
+                    </small>
+
+                </div>
+            </div>
+
+        </div>
+
+    </form>
+    
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click')">Cancelar</button>
+    <button type="button" class="btn btn-tn btn-danger" (click)="guardar()">Aceptar</button>
+  </div>
+</ng-template>
+
+<ng-template #modalEliminar id="modalEliminar" let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Eliminar</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    
+    <p>
+      <strong>¿Realmente desea eliminar este Link?</strong>
+    </p>
+    
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click')">Cancelar</button>
+    <button type="button" class="btn btn-tn btn-danger" (click)="eliminar()">Aceptar</button>
+  </div>
+</ng-template>
+
+<toaster-container [toasterconfig]="config"></toaster-container>
+
+<div class="my-container">
+    <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '4px' }"></ngx-loading>
+</div>
