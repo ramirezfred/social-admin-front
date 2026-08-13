@@ -465,8 +465,8 @@ export class PublicationLinksComponent implements OnInit {
     var datos= {
       user_id : this.sesion_serv.getUserId(),
       name: this.myForm.value.name,
-      starts_at: this.myForm.value.starts_at,
-      expires_at: this.myForm.value.expires_at,
+      starts_at: this.myForm.value.starts_at ? new Date(this.myForm.value.starts_at).toISOString() : null,
+      expires_at: this.myForm.value.expires_at ? new Date(this.myForm.value.expires_at).toISOString() : null,
     }
 
     var that = this;
@@ -501,8 +501,8 @@ export class PublicationLinksComponent implements OnInit {
    
     var datos= {
       name: this.myForm.value.name,
-      starts_at: this.myForm.value.starts_at,
-      expires_at: this.myForm.value.expires_at,
+      starts_at: this.myForm.value.starts_at ? new Date(this.myForm.value.starts_at).toISOString() : null,
+      expires_at: this.myForm.value.expires_at ? new Date(this.myForm.value.expires_at).toISOString() : null,
     }
 
     var that = this;

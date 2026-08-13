@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 
 import { PagesSimplesComponent } from './pages-simples.component';
 import { LoginfComponent } from './loginf/loginf.component';
+import { PublicacionComponent } from './publicacion/publicacion.component';
 
 const routes: Routes = [{
   path: '',
@@ -12,6 +13,10 @@ const routes: Routes = [{
     path: 'loginf',
     component: LoginfComponent,
   }, 
+  {
+    path: 'publicacion/:token',
+    component: PublicacionComponent,
+  },
   {
     path: '',
     redirectTo: 'loginf',

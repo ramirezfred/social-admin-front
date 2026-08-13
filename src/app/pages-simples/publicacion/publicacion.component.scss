@@ -1,0 +1,345 @@
+@import '../../@theme/styles/themes';
+@import '~@nebular/theme/styles/global/bootstrap/breakpoints';
+@import '~@nebular/theme/styles/global/bootstrap/hero-buttons';
+@import '~bootstrap/scss/mixins/breakpoints';
+@import '~@nebular/theme/components/card/card.component.theme';
+@import '~@nebular/theme/styles/global/bootstrap/breakpoints';
+@import '~@nebular/theme/styles/core/mixins';
+
+// Estilos existentes
+:host /deep/ nb-layout .layout .layout-container .content .columns nb-layout-column {
+  padding: 2.5rem;
+}
+
+:host /deep/ nb-card {
+  height: auto;  // Cambiado de altura fija a automática
+  min-height: calc(100vh - 2 * 2.5rem); // Altura mínima pero que crece con el contenido
+  margin: 0;
+  max-height: none; // Sin límite máximo
+  overflow: visible; // Permite que el contenido se muestre completo
+}
+
+:host /deep/ .flex-centered {
+  margin: auto;
+}
+
+:host /deep/ nb-card-body {
+  display: flex;
+}
+
+@media (max-width: 550px) {
+  :host /deep/ nb-layout .layout .layout-container .content .columns nb-layout-column {
+    padding: 0;
+  }
+
+  :host /deep/ nb-card {
+    border-radius: 0;
+    min-height: 100vh;
+  }
+}
+
+:host /deep/ nb-card {
+	background-color: rgba(5, 26, 63, 0.86);
+    box-shadow: 0 8px 20px 0 rgba(5, 27, 63, 0.6);
+}
+
+@include nb-install-component() {
+  nb-card-body {
+    overflow: visible;
+  }
+
+  .input-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-group label {
+    padding: 0 0 0.75rem;
+  }
+
+  .text-invalid {
+    color: #dc3545 !important;
+  }
+
+  .control-invalid {
+    border-color: #dc3545 !important;
+  }
+
+  .input-color {
+    color: rgba(0,0,0,1);
+    background-color: rgba(231,227,227,1);
+  }
+
+  .show-grid {
+    .row {
+      margin: -0.5rem;
+    }
+
+    div[class^=col-] {
+      padding: 0.5rem;
+      box-sizing: border-box;
+
+      div {
+        text-align: center;
+        background-color: nb-theme(color-bg-active);
+        padding: 0.75rem 0.25rem;
+        border-radius: 0.25rem;
+      }
+    }
+  }
+
+  .grid-h {
+    margin-top: 1.5rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .danger{
+    border: 1px solid #c71717;
+  }
+
+  @include media-breakpoint-down(xs) {
+    nb-tabset /deep/ul {
+      font-size: 1rem;
+      padding: 0 0.25rem;
+    }
+  }
+
+  .is-invalid{
+    border-color: rgb(157, 32, 3);
+  }
+
+  .text-danger {
+    color: rgb(246, 66, 102) !important;
+  }
+
+  // ========== TUS BOTONES ORIGINALES (sin cambios) ==========
+  .btn-whatsapp-green {
+    color: rgb(232, 230, 227);
+    background-color: #25D366;
+    border-color: #25D366;
+  }
+
+  .btn-whatsapp-orange {
+    color: rgb(232, 230, 227);
+    background-color: #d35c25;
+    border-color: #d35c25;
+  }
+
+  // ========== ESTILOS DEL FORMULARIO CON BORDE BONITO ==========
+  form {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 16px;
+    border: 2px solid rgba(0, 82, 150, 0.15);
+    box-shadow: 0 8px 30px rgba(0, 82, 150, 0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    
+    &:hover {
+      border-color: rgba(0, 82, 150, 0.3);
+      box-shadow: 0 12px 40px rgba(0, 82, 150, 0.12);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #005296, transparent);
+      border-radius: 3px;
+      opacity: 0.6;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 82, 150, 0.02), transparent 50%);
+      pointer-events: none;
+    }
+  }
+
+  // ========== ESTILOS DE INPUTS ==========
+  .form-control {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    transition: all 0.2s ease;
+    background-color: #fafbfc;
+    color: #1a202c; // Color del texto
+    font-size: 0.95rem;
+    
+    // ESTO ARREGLA EL COLOR DEL PLACEHOLDER
+    &::placeholder {
+      color: #a0aec0 !important; // Gris claro
+      opacity: 1;
+      font-weight: 400;
+    }
+    
+    // Para Firefox
+    &::-moz-placeholder {
+      color: #a0aec0 !important;
+      opacity: 1;
+    }
+    
+    // Para Edge
+    &::-ms-input-placeholder {
+      color: #a0aec0 !important;
+    }
+    
+    &:focus {
+      border-color: #005296;
+      box-shadow: 0 0 0 3px rgba(0, 82, 150, 0.1);
+      background-color: #ffffff;
+    }
+    
+    &.is-invalid {
+      border-color: #dc3545;
+      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+      background-color: #fff8f8;
+    }
+  }
+
+  // ========== ESTILOS DE LABELS ==========
+  .form-group label {
+    font-weight: 500;
+    color: #2d3748;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+
+  // ========== ESTILOS DE BOTONES (MANTENIENDO TUS ESTILOS) ==========
+  // Solo agregamos estilos base para los botones existentes
+  .btn {
+    border-radius: 10px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    
+    // Mantenemos el estilo de tus botones originales
+    &.btn-primary {
+      background-color: #005296;
+      border-color: #005296;
+      
+      &:hover:not(:disabled) {
+        background-color: #003d72;
+        border-color: #003d72;
+      }
+    }
+    
+    &.btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      color: white;
+      
+      &:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+      }
+    }
+
+    &.btn-info {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      color: white;
+      
+      &:hover:not(:disabled) {
+        background-color: #138496;
+        border-color: #117a8b;
+      }
+    }
+
+    &.btn-success {
+      background-color: #28a745;
+      border-color: #28a745;
+      color: white;
+      
+      &:hover:not(:disabled) {
+        background-color: #218838;
+        border-color: #1e7e34;
+      }
+    }
+
+    &.btn-danger {
+      background-color: #dc3545;
+      border-color: #dc3545;
+      color: white;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      
+      &:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+      }
+    }
+  }
+
+  // ========== ESTILOS PARA CARDS Y PREVIEWS ==========
+  .card {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .list-group-item {
+    transition: all 0.15s ease;
+    border: none;
+    border-bottom: 1px solid #f0f4f8;
+    
+    &:hover {
+      background: #f0f7ff !important;
+      padding-left: 1.2rem;
+    }
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .col-6.col-md-3 img {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+  }
+
+  .title {
+    font-weight: 600;
+    color: #1a202c;
+  }
+
+  .sub-title {
+    color: #4a5568;
+    font-size: 0.85rem;
+  }
+
+  pre {
+    background: #f8fafc;
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.85rem;
+    color: #2d3748;
+  }
+
+  // ========== RESPONSIVE ==========
+  @media (max-width: 768px) {
+    form {
+      padding: 1.25rem;
+      border-radius: 12px;
+    }
+  }
+}
