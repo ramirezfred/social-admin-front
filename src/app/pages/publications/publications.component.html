@@ -32,6 +32,12 @@
                 (click)="selectTab(4)">
               Links
             </a>
+            <a [ngClass]="{'nav-item nav-link active': selectedTab5, 'nav-item nav-link': !selectedTab5}"
+                style="cursor: pointer;" id="nav-tab5" data-toggle="tab"
+                role="tab" aria-controls="nav-5" aria-selected="true"
+                (click)="selectTab(5)">
+              Stories
+            </a>
           </div>
         </nav>
 
@@ -61,6 +67,11 @@
             id="nav-4" role="tabpanel" aria-labelledby="nav-tab4">
             <br>
             <app-publication-links></app-publication-links>
+          </div>
+          <div [ngClass]="{'tab-pane fade show active': selectedTab5, 'tab-pane fade': !selectedTab5}"
+            id="nav-5" role="tabpanel" aria-labelledby="nav-tab5">
+            <br>
+            <app-stories></app-stories>
           </div>
         </div>
 

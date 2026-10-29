@@ -163,6 +163,24 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
   estadisticas: EstadisticasResponse | null = null;
 
+  modelosFiltrados: any[] = [];
+  showModelosDropdown = false;
+  listaTallas: string[] = [];
+  listaColores: string[] = [];
+
+  showTallasDropdown = false;
+  showColoresDropdown = false;
+
+  modalAbierta = false;
+  imagenesModal: string[] = [];
+  indiceImagenActual = 0;
+
+  comprobanteArchivo: any = null;
+
+  modalProveedoresVisible   = false;
+  @ViewChild('modalProveedores') modalProveedores : ElementRef;
+  proveedoresConPedidos: any[] = [];
+
   constructor(private modalService: NgbModal,
       private toasterService: ToasterService,
       private http: HttpClient,
@@ -250,7 +268,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
   }
 
-  //----Tabla<
+  //#region Tabla
   public listado:any;
   filteredItems : any;
   pages : number = 4;
@@ -337,7 +355,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
     this.currentIndex = index;
     this.refreshItems();
   }
-  //----Tabla>
+  //#endregion Tabla
 
   initComponent(){
     if(!this.bandera_init){
@@ -577,7 +595,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
     // this.operacion_detalle = 'Finalizó la Cotización '+this.finalizar_id;
   }
 
-  /* Inicio Conceptos de la Compra */
+  //#region Conceptos de la Compra 
 
   newConcepto(){
     this.flag_new_concepto = true;
@@ -587,6 +605,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
     this.myFormConcepto = this.fb.group({
 
+      publication_id: [null],
       supplier_id  : ['', [ Validators.required ]  ],
       supplier_razon_social  : ['', [ Validators.required ]  ],
       modelo  : ['', [ Validators.required ]  ],
@@ -657,6 +676,36 @@ export class QuotesComponent implements OnInit, OnDestroy {
           }
         });
     }
+
+    // Listener para MODELO
+    const modeloCtrl = this.myFormConcepto.get('modelo');
+    if (modeloCtrl) {
+      modeloCtrl.valueChanges
+        .pipe(
+          debounceTime(300),
+          distinctUntilChanged(),
+          takeUntil(this.destroy$) 
+        )
+        .subscribe(valor => {
+          // Si el usuario edita libremente, reseteamos las listas y los campos asociados
+          this.myFormConcepto.patchValue({
+            publication_id: null,
+            talla : '',
+            color : '',
+            precio_unitario : ''
+          }, { emitEvent: false });
+          
+          this.listaTallas = [];
+          this.listaColores = [];
+
+          if (valor && valor.length >= 1) {
+            this.buscarModeloPorCodigo(valor);
+          } else {
+            this.modelosFiltrados = [];
+            this.showModelosDropdown = false;
+          }
+        });
+    }
   }
 
   // Función auxiliar para limpiar el código
@@ -666,6 +715,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
   cargarDataMyFormConcepto(){
 
+    this.myFormConcepto.patchValue({publication_id : null});
     this.myFormConcepto.patchValue({supplier_id : ''});
     this.myFormConcepto.patchValue({supplier_razon_social : ''});
     this.myFormConcepto.patchValue({modelo : ''});
@@ -679,6 +729,16 @@ export class QuotesComponent implements OnInit, OnDestroy {
     this.myFormConcepto.patchValue({impuesto : 0});
     this.myFormConcepto.patchValue({subtotal : ''});
     this.myFormConcepto.patchValue({total : ''});
+
+    this.suppliersFiltrados = [];
+    this.showDropdown = false;
+
+    this.listaTallas = [];
+    this.listaColores = [];
+    this.modelosFiltrados = [];
+    this.showModelosDropdown = false;
+    this.showTallasDropdown = false;
+    this.showColoresDropdown = false;
 
     Object.values( this.myFormConcepto.controls ).forEach( control => {
         
@@ -783,6 +843,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
         this.conceptos.push(
           {
             id : Date.now().toString(),
+            publication_id : this.myFormConcepto.value.publication_id,
             supplier_id : this.myFormConcepto.value.supplier_id,
             supplier : 
               { id : this.myFormConcepto.value.supplier_id, razon_social : this.myFormConcepto.value.supplier_razon_social },
@@ -803,6 +864,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
         for (var i = 0; i < this.conceptos.length; ++i) {
 
           if(this.conceptos[i].id == this.concepto_id){
+            this.conceptos[i].publication_id = this.myFormConcepto.value.publication_id;
             this.conceptos[i].supplier_id = this.myFormConcepto.value.supplier_id;
             this.conceptos[i].supplier = 
               { id : this.myFormConcepto.value.supplier_id, razon_social : this.myFormConcepto.value.supplier_razon_social },
@@ -887,14 +949,14 @@ export class QuotesComponent implements OnInit, OnDestroy {
     this.flag_edit_concepto = true;
     this.concepto_id = item.id;
 
-    
     // this.myFormConcepto.patchValue({supplier_id : item.supplier_id});
     // this.myFormConcepto.patchValue({supplier_razon_social : item.supplier.razon_social});
     this.myFormConcepto.patchValue({
       supplier_id: item.supplier_id,
-      supplier_razon_social: item.supplier.razon_social
+      supplier_razon_social: item.supplier.razon_social,
+      publication_id: item.publication_id,
+      modelo: item.modelo,
     }, { emitEvent: false }); // importante
-    this.myFormConcepto.patchValue({modelo : item.modelo});
     this.myFormConcepto.patchValue({talla : item.talla});
     this.myFormConcepto.patchValue({color : item.color});
     this.myFormConcepto.patchValue({cantidad : parseFloat(item.cantidad)});
@@ -905,6 +967,16 @@ export class QuotesComponent implements OnInit, OnDestroy {
     this.myFormConcepto.patchValue({impuesto : parseFloat(item.impuesto)});
     this.myFormConcepto.patchValue({subtotal : parseFloat(item.subtotal)});
     this.myFormConcepto.patchValue({total  : parseFloat(item.total) });
+
+    this.suppliersFiltrados = [];
+    this.showDropdown = false;
+
+    this.listaTallas = [];
+    this.listaColores = [];
+    this.modelosFiltrados = [];
+    this.showModelosDropdown = false;
+    this.showTallasDropdown = false;
+    this.showColoresDropdown = false;
 
     this.newConcepto();
 
@@ -957,7 +1029,173 @@ export class QuotesComponent implements OnInit, OnDestroy {
     setTimeout(() => this.showDropdown = false, 150); // permite click antes de ocultar
   }
 
-  /* Fin Conceptos de la Compra */
+  buscarModeloPorCodigo(termino: string): void {
+    var that = this;
+    this.api_serv.getQuery(`plaza_vestido/publications/index/filter?search=${termino}`)
+      .subscribe({
+        next(data: any) {
+          that.modelosFiltrados = data.data || [];
+          that.showModelosDropdown = that.modelosFiltrados.length > 0;
+        },
+        error(msg) {
+          console.log(msg);
+        }
+      });
+  }
+
+  seleccionarModelo(item: any) {
+    this.myFormConcepto.patchValue({
+      modelo: item.codigo,
+      publication_id: item.id
+    }, { emitEvent: false });
+
+    this.showModelosDropdown = false;
+    this.obtenerDetallePublicacion(item.id);
+  }
+
+  obtenerDetallePublicacion(publicationId: number | string) {
+
+    this.myFormConcepto.patchValue({
+      supplier_id : '',
+      supplier_razon_social : '',
+      talla : '',
+      color : '',
+      precio_unitario : ''
+    }, { emitEvent: false });
+    
+    this.listaTallas = [];
+    this.listaColores = [];
+
+    var that = this;
+    this.api_serv.getQuery(`plaza_vestido/publications/${publicationId}/publicacion/normal`)
+      .subscribe({
+        next(response: any) {
+          if (response && response.data) {
+            const pub = response.data;
+
+            that.myFormConcepto.patchValue({
+              supplier_id : pub.supplier.id,
+              supplier_razon_social : pub.supplier.razon_social,
+            }, { emitEvent: false });
+            
+            // Asignar precio unitario
+            that.myFormConcepto.patchValue({
+              precio_unitario: pub.precio || 0
+            });
+
+            // Cargar arreglos de tallas y colores
+            that.listaTallas = pub.tallas || [];
+            that.listaColores = pub.colores || [];
+          }
+        },
+        error(msg) {
+          console.log(msg);
+        }
+      });
+  }
+
+  mostrarModelosAutocompletado() {
+    this.showModelosDropdown = this.modelosFiltrados.length > 0;
+  }
+
+  // ocultarModelosAutocompletado() {
+  //   setTimeout(() => this.showModelosDropdown = false, 150);
+  // }
+
+  ocultarModelosAutocompletado() {
+    // Retardo de 250ms para permitir hacer clic en el botón sin cerrar el dropdown inesperadamente
+    setTimeout(() => {
+      if (!this.modalAbierta) {
+        this.showModelosDropdown = false;
+      }
+    }, 250);
+  }
+
+  // Métodos para concatenar tallas y colores mediante los botones desplegables
+  toggleDropdownTallas() {
+    this.showTallasDropdown = !this.showTallasDropdown;
+    if (this.showTallasDropdown) {
+      this.showColoresDropdown = false;
+      this.showModelosDropdown = false;
+    }
+  }
+
+  toggleDropdownColores() {
+    this.showColoresDropdown = !this.showColoresDropdown;
+    if (this.showColoresDropdown) {
+      this.showTallasDropdown = false;
+      this.showModelosDropdown = false;
+    }
+  }
+
+  agregarTalla(talla: string) {
+    const actual = this.myFormConcepto.get('talla').value || '';
+    const nuevoValor = actual ? `${actual}, ${talla}` : talla;
+    this.myFormConcepto.patchValue({ talla: nuevoValor });
+    this.showTallasDropdown = false;
+  }
+
+  agregarColor(color: string) {
+    const actual = this.myFormConcepto.get('color').value || '';
+    const nuevoValor = actual ? `${actual}, ${color}` : color;
+    this.myFormConcepto.patchValue({ color: nuevoValor });
+    this.showColoresDropdown = false;
+  }
+
+  abrirGaleriaModelo(publicationId: number | string): void {
+    this.loading = true;
+    var that = this;
+
+    this.api_serv.getQuery(`plaza_vestido/publications/${publicationId}/publicacion/normal`)
+      .subscribe({
+        next(response: any) {
+          that.loading = false;
+          if (response && response.data && response.data.images && response.data.images.length > 0) {
+            // Extraer la propiedad 'url' de cada objeto en el array images
+            that.imagenesModal = response.data.images.map((img: any) => img.url);
+            that.indiceImagenActual = 0;
+            that.modalAbierta = true;
+          } else {
+            that.showToast('info', 'Info', 'Este modelo no tiene imágenes disponibles.');
+          }
+        },
+        error(msg) {
+          that.loading = false;
+          that.tratarError(msg);
+        }
+      });
+  }
+
+  cerrarModal(): void {
+    this.modalAbierta = false;
+    this.imagenesModal = [];
+    this.indiceImagenActual = 0;
+
+    // Mantiene desplegada la lista al cerrar el modal si hay coincidencias
+    if (this.modelosFiltrados.length > 0) {
+      this.showModelosDropdown = true;
+    }
+  }
+
+  anteriorImagen(event: Event): void {
+    event.stopPropagation();
+    if (this.indiceImagenActual > 0) {
+      this.indiceImagenActual--;
+    } else {
+      this.indiceImagenActual = this.imagenesModal.length - 1;
+    }
+  }
+
+  siguienteImagen(event: Event): void {
+    event.stopPropagation();
+    if (this.indiceImagenActual < this.imagenesModal.length - 1) {
+      this.indiceImagenActual++;
+    } else {
+      this.indiceImagenActual = 0;
+    }
+  }
+
+  //#endregion Conceptos de la Compra 
 
   guardar(): void {
     console.log( this.myForm );
@@ -1040,6 +1278,31 @@ export class QuotesComponent implements OnInit, OnDestroy {
   editar(): void {
 
     this.loading = true;
+
+    // Mapeamos los conceptos para limpiar los IDs temporales de Angular
+    const detallesLimpios = this.conceptos.map(item => {
+      
+      // Si el ID es un string largo (generado por Date.now()), sabemos que es un registro NUEVO
+      // Si es un número o un ID real de la base de datos, lo conservamos.
+      const esNuevo = typeof item.id === 'string' && item.id.length > 10;
+
+      return {
+        id: esNuevo ? null : item.id, // <--- Si es nuevo envía null, si es existente envía su ID real
+        publication_id: item.publication_id,
+        supplier_id: item.supplier_id,
+        modelo: item.modelo,
+        talla: item.talla,
+        color: item.color,
+        cantidad: item.cantidad,
+        precio_unitario: item.precio_unitario,
+        porcentaje_desc: item.porcentaje_desc,
+        porcentaje_impuesto: item.porcentaje_impuesto,
+        subtotal: item.subtotal,
+        impuesto: item.impuesto,
+        descuento: item.descuento,
+        total: item.total
+      };
+    });
    
     var datos= {
       moneda : this.myForm.value.moneda,
@@ -1054,7 +1317,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
       envio : this.myForm.get('envio').value,
       total : this.myForm.get('total').value,
 
-      detalles : this.conceptos
+      detalles : detallesLimpios
     }
 
     var that = this;
@@ -1165,11 +1428,12 @@ solo responde a este mensaje.
 
 }
 
-  /* Inicio Pago de la Compra */
+  //#region Pagos de la Compra 
 
   // --- Modal Pago ---
   abrirModalPago(cotizacion: any) {
     this.cotizacionSeleccionada = cotizacion;
+    this.comprobanteArchivo = null; // Limpiar archivo previo
     this.formPago = {
       monto:      null,
       tipo:       'efectivo',
@@ -1183,24 +1447,47 @@ solo responde a este mensaje.
   cerrarModalPago() {
     this.modalPagoVisible = false;
     this.cotizacionSeleccionada = null;
+    this.comprobanteArchivo = null;
+  }
+
+  onFileChange(event: any) {
+    if (event.target.files && event.target.files.length > 0) {
+      this.comprobanteArchivo = event.target.files[0];
+    } else {
+      this.comprobanteArchivo = null;
+    }
   }
 
   confirmarPago() {
     if (!this.formPago.monto || this.formPago.monto <= 0) return;
     if (this.formPago.monto > this.cotizacionSeleccionada.saldo_restante) return;
 
+    // Validación: si es transferencia, el comprobante es obligatorio
+    if (this.formPago.tipo === 'transferencia' && !this.comprobanteArchivo) return;
+
     const id   = this.cotizacionSeleccionada.id;
-    const body = {
-      monto:      this.formPago.monto,
-      tipo:       this.formPago.tipo,
-      referencia: this.formPago.referencia,
-      fecha:      this.formPago.fecha,
-    };
+    // const body = {
+    //   monto:      this.formPago.monto,
+    //   tipo:       this.formPago.tipo,
+    //   referencia: this.formPago.referencia,
+    //   fecha:      this.formPago.fecha,
+    // };
+
+    // Construcción de FormData para soporte de subida de archivos (multipart/form-data)
+    const formData = new FormData();
+    formData.append('monto', this.formPago.monto);
+    formData.append('tipo', this.formPago.tipo);
+    formData.append('referencia', this.formPago.referencia || '');
+    formData.append('fecha', this.formPago.fecha || '');
+
+    if (this.formPago.tipo === 'transferencia' && this.comprobanteArchivo) {
+      formData.append('comprobante', this.comprobanteArchivo, this.comprobanteArchivo.name);
+    }
 
     this.loading = true;
     const that   = this;
 
-    this.api_serv.postQuery(`plaza_vestido/quotes/${id}/pago`, body)
+    this.api_serv.postQueryUpload(`plaza_vestido/quotes/${id}/pago`, formData)
       .subscribe({
         next(response: any) {
           that.loading = false;
@@ -1228,7 +1515,7 @@ solo responde a este mensaje.
     if (this.modalRef) this.modalRef.close();
   }
 
-  /* Fin Pagos de la Compra */
+  //#endregion Pagos de la Compra 
  
 
   // ── Tipo Entrega ────────────────────────────────────────
@@ -1397,5 +1684,68 @@ solo responde a este mensaje.
     });
   }
 
+  // ── PDF de pedidos en curso por proveedor ───────────────────────────────────────────
+  getSuppliersConPedidosEnCurso() {
+    
+    this.proveedoresConPedidos = [];
+    this.loading = true;
+
+    var that = this;
+
+    this.api_serv.getQuery(`plaza_vestido/pdf-report/proveedores-pedidos-encurso/${ this.userIdSel }`)
+    .subscribe({
+      next(response : any) {
+           
+        console.log(response);
+
+        that.proveedoresConPedidos = response.data || [];  
+
+        that.loading = false;
+        
+        that.modalProveedoresVisible = true;
+        that.open(that.modalProveedores);
+        
+      },
+      error(msg) {
+        console.log(msg);
+        that.loading = false;
+        that.tratarError(msg);
+      }
+    });
+  }
+
+  cerrarModalProveedores() {
+    this.modalProveedoresVisible  = false;
+    if (this.modalRef) {
+      this.modalRef.close();
+    }
+  }
+
+  pdfPedidosEnCursoSupplier(supplierId: number) {
+    
+    this.loading = true;
+
+    var that = this;
+
+    this.api_serv.getQuery(`plaza_vestido/pdf-report/pdf-pedidos-encurso/${ supplierId }/${ this.userIdSel }`)
+    .subscribe({
+      next(response : any) {
+           
+        console.log(response);
+
+        that.loading = false;
+        
+        var objeto_window_referencia;
+        var configuracion_ventana = "menubar=yes,location=yes,resizable=yes,scrollbars=yes,status=yes";
+        objeto_window_referencia = window.open(response.data, "PDF", configuracion_ventana);
+
+      },
+      error(msg) {
+        console.log(msg);
+        that.loading = false;
+        that.tratarError(msg);
+      }
+    });
+  }
 
 }

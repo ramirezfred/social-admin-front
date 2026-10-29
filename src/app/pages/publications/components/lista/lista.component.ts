@@ -55,6 +55,7 @@ export class ListaComponent implements OnInit {
   modoAleatorio = true;
   publicacionActual: Publication = null;
   indicesUsados: number[] = [];
+  historial: Publication[] = [];
 
   @Output() cont_publications_event : EventEmitter<number> = new EventEmitter();
 
@@ -284,6 +285,7 @@ export class ListaComponent implements OnInit {
   refrescarModoAleatorio(): void {
     this.publicacionActual = null;
     this.indicesUsados = [];
+    this.historial = [];
     this.cont_publications_event.emit(0);
     this.getListado();
   }
@@ -379,9 +381,24 @@ export class ListaComponent implements OnInit {
       return;
     }
 
+    // Guardamos la publicación actual en el historial antes de pasar a la siguiente
+    if (this.publicacionActual) {
+      this.historial.push(this.publicacionActual);
+    }
+
     const randomIndex = disponibles[Math.floor(Math.random() * disponibles.length)];
     this.indicesUsados.push(randomIndex);
     this.publicacionActual = this.listado[randomIndex];
+  }
+
+  anteriorAleatoria(): void {
+    if (this.historial.length === 0) {
+      this.showToast('info', 'Info!', 'No hay publicaciones anteriores.');
+      return;
+    }
+
+    // Extraemos la última publicación guardada en el historial
+    this.publicacionActual = this.historial.pop();
   }
 
   async publicarAleatoria(): Promise<void> {

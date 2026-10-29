@@ -3,7 +3,7 @@
   
     <nb-card>
       <nb-card-header>Cotizaciones</nb-card-header>
-      <nb-card-body>
+      <nb-card-body class="p-movil">
 
         <br>
         <nav>
@@ -50,6 +50,12 @@
                 (click)="selectTab(7)">
               Cortes de caja
             </a>
+            <a *ngIf="userRole === 1" [ngClass]="{'nav-item nav-link active': selectedTab8, 'nav-item nav-link': !selectedTab8}" 
+                style="cursor: pointer;" id="nav-tab8" data-toggle="tab" 
+                role="tab" aria-controls="nav-8" aria-selected="true" 
+                (click)="selectTab(8)">
+              Recolecciónes
+            </a>
           </div>
         </nav>
         <div class="tab-content" id="nav-tabContent">
@@ -87,6 +93,11 @@
             id="nav-7" role="tabpanel" aria-labelledby="nav-tab7">
             <br>
             <app-cash-closes></app-cash-closes>
+          </div>
+          <div *ngIf="userRole === 1" [ngClass]="{'tab-pane fade show active': selectedTab8, 'tab-pane fade': !selectedTab8}" 
+            id="nav-8" role="tabpanel" aria-labelledby="nav-tab8">
+            <br>
+            <app-pickup></app-pickup>
           </div>
         </div>
         

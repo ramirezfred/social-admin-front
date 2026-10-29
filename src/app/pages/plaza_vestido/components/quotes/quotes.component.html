@@ -141,6 +141,19 @@
 
   <div class="row">
     <div class="col-12"> 
+      <div style="text-align: right;">
+        <button style="display: inline-block;" class="btn btn-icon btn-tn btn-primary" 
+          title="Proveedores con pedidos En Curso" (click)="getSuppliersConPedidosEnCurso()"
+          [disabled]="listado.length === 0">
+            Proveedores
+        </button>
+      </div>
+    </div>
+  </div>
+  <br>
+
+  <div class="row">
+    <div class="col-12"> 
       <div class="table-responsive">
         <table class="table">
           <thead>
@@ -373,19 +386,13 @@
     </div>
 
     <form autocomplete="off" [formGroup]="myFormConcepto" [hidden]="!flag_new_concepto" style="margin-top: 15px;">
+      
+      <!-- PRIMERA FILA: PROVEEDOR Y MODELO -->
       <div class="row">
-        <div class="col-md-4 col-sm-12">
-            <!-- <div class="form-group">
-                <label class="form-control-label" for="input-supplier_id">Proveedor</label>
-                <select class="form-control" id="supplier_id" formControlName="supplier_id" [class.is-invalid]="supplier_idNoValido">
-                    <option value="">Selecciona un proveedor</option>
-                    <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.razon_social }}</option> 
-                </select>
-                <small *ngIf="supplier_idNoValido" class="text-danger">
-                    Campo requerido
-                </small>
-            </div> -->
 
+        <!-- Proveedor -->
+        <div class="col-md-6 col-sm-12">
+            
             <div class="row">
               <div class="col-12">
                 <div class="form-group">
@@ -425,48 +432,169 @@
                     </li>
                   </ul>
                 </div>
-                <!-- <ul style="height: 150px !important; overflow-y: auto;" class="list-unstyled mb-0">
-                  <li class="text-muted"> -- Selecciona una opción -- </li>
-                  <li *ngFor="let item of suppliersFiltrados" style="margin-top: 5px;">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div (mousedown)="seleccionarSupplier(item)" style="cursor: pointer;">
-                        <div>{{ item.razon_social }}</div>
-                        <div class="text-muted" style="font-size: 0.85rem;">{{ item.categoria || 'Sin Categoría' }}</div>
-                      </div>
-                    </div>
-                  </li>
-                </ul> -->
               </div>
             </div>
+
         </div>
-        <div class="col-md-4 col-sm-12">
-            <div class="form-group">
+
+        <!-- Modelo -->
+        <div class="col-md-6 col-sm-12">
+
+          <div class="row">
+            <div class="col-12">
+              <div class="form-group">
                 <label class="form-control-label" for="input-modelo">Modelo</label>
-                <input type="text" id="input-modelo" class="form-control" placeholder="Modelo" formControlName="modelo" [class.is-invalid]="modeloNoValido">
-                <small *ngIf="modeloNoValido" class="text-danger">
-                    Campo requerido
-                </small>
+                <!-- Input Group para integrar el botón cuando exista publication_id -->
+                <div class="input-group">
+                  <input type="text" 
+                    id="input-modelo" 
+                    class="form-control" 
+                    placeholder="Modelo" 
+                    formControlName="modelo" 
+                    [class.is-invalid]="modeloNoValido"
+                    (focus)="mostrarModelosAutocompletado()"
+                    (blur)="ocultarModelosAutocompletado()"
+                    (click)="inputModelo.select()"
+                    #inputModelo>
+
+                  <!-- Botón de vista previa al lado del input cuando se selecciona un modelo -->
+                  <div class="input-group-append" *ngIf="myFormConcepto.get('publication_id')?.value">
+                    <button class="btn btn-outline-info btn-sm" 
+                      type="button" 
+                      title="Ver imágenes del modelo seleccionado"
+                      (click)="abrirGaleriaModelo(myFormConcepto.get('publication_id').value)">
+                      <i class="fa fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <small *ngIf="modeloNoValido" class="text-danger">Campo requerido</small>
+              </div>
             </div>
+            <!-- Desplegable Modelos -->
+            <div class="col-12" *ngIf="modelosFiltrados.length > 0 && showModelosDropdown">
+              <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: 2px;">
+                <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
+                  <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">-- Selecciona un modelo --</li>
+                  <li *ngFor="let item of modelosFiltrados, let i = index" 
+                      class="list-group-item list-group-item-action py-2 d-flex justify-content-between align-items-center"
+                      (mousedown)="seleccionarModelo(item)" 
+                      style="cursor: pointer;">
+                    
+                    <span class="font-weight-bold text-dark">{{ i + 1 }}. {{ item.codigo }}</span>
+                    
+                    <!-- Botón de vista previa: preventDefault evita que el input pierda el foco -->
+                    <button type="button" 
+                            class="btn btn-sm btn-outline-info p-1 px-2" 
+                            title="Ver imágenes"
+                            (mousedown)="$event.preventDefault(); $event.stopPropagation(); abrirGaleriaModelo(item.id)">
+                      <i class="fa fa-eye"></i>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <div class="col-md-2 col-sm-12">
-            <div class="form-group">
+
+      </div>
+      
+      <!-- SEGUNDA FILA: TALLA Y COLOR -->
+      <div class="row">
+        <!-- Talla -->
+        <div class="col-md-6 col-sm-12">
+          <div class="row">
+            <div class="col-12">
+              <div class="form-group">
                 <label class="form-control-label" for="input-talla">Talla</label>
-                <input type="text" id="input-talla" class="form-control" placeholder="Talla" formControlName="talla" [class.is-invalid]="tallaNoValido">
-                <small *ngIf="tallaNoValido" class="text-danger">
-                    Campo requerido
-                </small>
+                <div class="input-group">
+                  <input type="text" 
+                    id="input-talla" 
+                    class="form-control" 
+                    placeholder="Talla" 
+                    formControlName="talla" 
+                    [class.is-invalid]="tallaNoValido">
+                  
+                  <div class="input-group-append" *ngIf="listaTallas.length > 0">
+                    <button class="btn btn-outline-secondary btn-sm" 
+                      type="button" 
+                      title="Ver Tallas" 
+                      (click)="toggleDropdownTallas()">
+                      <i class="fa fa-list"></i>
+                    </button>
+                  </div>
+                </div>
+                <small *ngIf="tallaNoValido" class="text-danger">Campo requerido</small>
+              </div>
             </div>
+
+            <!-- Desplegable Tallas (Mismo estilo que modelo) -->
+            <div class="col-12" *ngIf="listaTallas.length > 0 && showTallasDropdown">
+              <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: -10px;">
+                <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
+                  <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
+                    -- Selecciona una talla --
+                  </li>
+                  <li *ngFor="let item of listaTallas" 
+                      class="list-group-item list-group-item-action py-2"
+                      (mousedown)="agregarTalla(item)" 
+                      style="cursor: pointer;">
+                    <div class="font-weight-bold text-dark">{{ item }}</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="col-md-2 col-sm-12">
-            <div class="form-group">
-                <label class="form-control-label" for="input-colo">Color</label>
-                <input type="text" id="input-color" class="form-control" placeholder="Color" formControlName="color" [class.is-invalid]="colorNoValido">
-                <small *ngIf="colorNoValido" class="text-danger">
-                    Campo requerido
-                </small>
+
+        <!-- Color -->
+        <div class="col-md-6 col-sm-12">
+          <div class="row">
+            <div class="col-12">
+              <div class="form-group">
+                <label class="form-control-label" for="input-color">Color</label>
+                <div class="input-group">
+                  <input type="text" 
+                    id="input-color" 
+                    class="form-control" 
+                    placeholder="Color" 
+                    formControlName="color" 
+                    [class.is-invalid]="colorNoValido">
+                  
+                  <div class="input-group-append" *ngIf="listaColores.length > 0">
+                    <button class="btn btn-outline-secondary btn-sm" 
+                      type="button" 
+                      title="Ver Colores" 
+                      (click)="toggleDropdownColores()">
+                      <i class="fa fa-list"></i>
+                    </button>
+                  </div>
+                </div>
+                <small *ngIf="colorNoValido" class="text-danger">Campo requerido</small>
+              </div>
             </div>
+
+            <!-- Desplegable Colores (Mismo estilo que modelo) -->
+            <div class="col-12" *ngIf="listaColores.length > 0 && showColoresDropdown">
+              <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: -10px;">
+                <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
+                  <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
+                    -- Selecciona un color --
+                  </li>
+                  <li *ngFor="let item of listaColores" 
+                      class="list-group-item list-group-item-action py-2"
+                      (mousedown)="agregarColor(item)" 
+                      style="cursor: pointer;">
+                    <div class="font-weight-bold text-dark">{{ item }}</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- TERCERA FILA: CANTIDAD, PRECIO UNITARIO, IMPORTE -->
       <div class="row">
         <div class="col-md-4 col-sm-12">
             <div class="form-group">
@@ -496,6 +624,8 @@
             </div>
         </div>
       </div>
+
+      <!-- BOTONES -->
       <div class="row">
         <div class="col-12" style="text-align: right">
           <button style="display: inline-block;" type="button" class="btn btn-tn btn-info" 
@@ -647,6 +777,16 @@
         </select>
       </div>
 
+      <!-- CAMPO DE COMPROBANTE (Solo en Transferencia) -->
+      <div class="col-12" style="margin-top:14px;" *ngIf="formPago.tipo === 'transferencia'">
+        <label class="form-control-label">Comprobante de pago (PDF o Imagen) <span class="text-danger">*</span></label>
+        <input type="file" 
+          class="form-control-file" 
+          accept="image/*,application/pdf"
+          (change)="onFileChange($event)">
+        <small class="text-muted d-block">Formato: JPG, PNG, PDF (máx. 5MB)</small>
+      </div>
+
       <div class="col-12" style="margin-top:14px;">
         <label class="form-control-label">Referencia (opcional)</label>
         <input type="text" [(ngModel)]="formPago.referencia" class="form-control" placeholder="Nro. transferencia">
@@ -663,7 +803,7 @@
     <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click'); cerrarModalPago()">Cancelar</button>
     <button type="button" class="btn btn-tn btn-danger" 
       (click)="confirmarPago()"
-      [disabled]="!formPago.monto || formPago.monto <= 0 || formPago.monto > cotizacionSeleccionada?.saldo_restante">
+      [disabled]="!formPago.monto || formPago.monto <= 0 || formPago.monto > cotizacionSeleccionada?.saldo_restante || (formPago.tipo === 'transferencia' && !comprobanteArchivo)">
       Confirmar Pago
     </button>
   </div>
@@ -700,16 +840,26 @@
             <th>Monto</th>
             <th>Tipo</th>
             <th>Fecha</th>
-            <th>Referencia</th>
+            <th>Ref.</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let pago of cotizacionSeleccionada?.pagos; let i = index">
             <td>{{ i + 1 }}</td>
-            <td><strong>{{ pago.monto | currency: cotizacionSeleccionada?.moneda }}</strong></td>
-            <td>{{ pago.tipo | titlecase }}</td>
+            <td><strong>${{ pago.monto | number: '1.2-2' }}</strong></td>
+            <td>
+              <span *ngIf="pago.tipo === 'efectivo'">Efectivo</span>
+              <span *ngIf="pago.tipo === 'transferencia'">Transf.</span>
+            </td>
             <td>{{ pago.fecha | date: 'dd/MM/yyyy' }}</td>
             <td>{{ pago.referencia || '—' }}</td>
+            <td>
+              <a *ngIf="pago.url" [href]="pago.url" target="_blank" class="btn btn-sm btn-tn btn-outline-info">
+                Ver
+              </a>
+              <span *ngIf="!pago.comprobante">—</span>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -891,6 +1041,105 @@
     <button type="button" class="btn btn-tn btn-danger" (click)="confirmarCancelar()">Sí, cancelar</button>
   </div>
 </ng-template>
+
+<!-- MODAL PROVEEDORES CON PEDIDOS EN CURSO -->
+<ng-template #modalProveedores id="modalProveedores" let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Proveedores con Pedidos en Curso</h4>
+    <button type="button" class="close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body" *ngIf="modalProveedoresVisible">
+
+    <!-- LISTADO DE PROVEEDORES -->
+    <table class="tabla-detalle" style="width:100%">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Proveedor</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let proveedor of proveedoresConPedidos; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td><strong>{{ proveedor.razon_social }}</strong></td>
+          <td>
+            <button class="btn btn-sm btn-tn btn-outline-info" 
+              (click)="pdfPedidosEnCursoSupplier(proveedor.id)">
+              PDF
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click'); cerrarModalProveedores()">Cerrar</button>
+  </div>
+</ng-template>
+
+<!-- Modal Interactivo para la Galería de Imágenes -->
+<div class="modal-backdrop fade show" *ngIf="modalAbierta" (click)="cerrarModal()"></div>
+
+<div class="modal d-block" tabindex="-1" *ngIf="modalAbierta" (click)="cerrarModal()">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0 text-center" (click)="$event.stopPropagation()">
+      
+      <!-- Contenedor principal de la imagen y controles -->
+      <div class="modal-body position-relative p-0 d-flex justify-content-center align-items-center">
+        
+        <!-- Botón CERRAR -->
+        <button 
+          type="button" 
+          class="close text-white position-absolute" 
+          style="top: -35px; right: 10px; font-size: 2rem; opacity: 0.9; outline: none; z-index: 1060;" 
+          (click)="cerrarModal()"
+        >
+          &times;
+        </button>
+
+        <!-- Botón ANTERIOR -->
+        <button 
+          *ngIf="imagenesModal.length > 1" 
+          class="btn btn-dark position-absolute btn-nav-galeria" 
+          style="left: 10px; z-index: 1060;"
+          (click)="anteriorImagen($event)"
+        >
+          <i class="nb-arrow-left"></i>
+        </button>
+
+        <!-- Imagen Actual -->
+        <img 
+          *ngIf="imagenesModal.length > 0"
+          [src]="imagenesModal[indiceImagenActual]" 
+          class="img-fluid rounded shadow-lg" 
+          style="max-height: 80vh; object-fit: contain;"
+        />
+
+        <!-- Botón SIGUIENTE -->
+        <button 
+          *ngIf="imagenesModal.length > 1" 
+          class="btn btn-dark position-absolute btn-nav-galeria" 
+          style="right: 10px; z-index: 1060;"
+          (click)="siguienteImagen($event)"
+        >
+          <i class="nb-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Footer indicador de posición -->
+      <div class="text-white mt-2" *ngIf="imagenesModal.length > 1">
+        <span class="badge badge-dark px-3 py-2">
+          {{ indiceImagenActual + 1 }} / {{ imagenesModal.length }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <toaster-container [toasterconfig]="config"></toaster-container>
 

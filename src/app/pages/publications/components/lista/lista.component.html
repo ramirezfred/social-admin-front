@@ -57,28 +57,47 @@
       </div>
     </div>
     <br>
-    <div class="row">
-      <div class="col-12" style="text-align: right;">
+    <div class="row justify-content-sm-end align-items-center">
+      <!-- Fila 1 en móvil / Grupo 1: Editar y Eliminar -->
+      <div class="col-12 col-sm-auto d-flex justify-content-end mb-2 mb-sm-0">
         <button
-          type="button" class="btn btn-tn btn-info"
+          type="button" 
+          class="btn btn-tn btn-info mr-2"
           title="Editar"
-          (click)="editar(publicacionActual)"
-          style="margin-top: 10px;">
+          (click)="editar(publicacionActual)">
           <i class="fa fa-edit"></i>
         </button>
-        <button type="button" class="btn btn-tn btn-danger"
+        <button 
+          type="button" 
+          class="btn btn-tn btn-danger mr-sm-2"
           title="Eliminar"
-          (click)="abrirModalEliminar(publicacionActual, modalEliminar)"
-          style="margin-top: 10px;">
+          (click)="abrirModalEliminar(publicacionActual, modalEliminar)">
           <i class="fa fa-trash"></i>
         </button>
-        <button type="button" class="btn btn-tn btn-secondary"
-          style="margin-left: 8px; margin-top: 10px;"
+      </div>
+
+      <!-- Fila 2 en móvil / Grupo 2: Anterior y Siguiente -->
+      <div class="col-12 col-sm-auto d-flex justify-content-end mb-2 mb-sm-0">
+        <button 
+          type="button" 
+          class="btn btn-tn btn-secondary mr-2"
+          [disabled]="historial.length === 0"
+          (click)="anteriorAleatoria()">
+          <i class="fa fa-backward"></i> Anterior
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-tn btn-secondary mr-sm-2"
           (click)="siguienteAleatoria()">
           <i class="fa fa-forward"></i> Siguiente
         </button>
-        <button type="button" class="btn btn-tn btn-success"
-          style="margin-left: 8px; margin-top: 10px;"
+      </div>
+
+      <!-- Fila 3 en móvil / Grupo 3: WhatsApp -->
+      <div class="col-12 col-sm-auto d-flex justify-content-end">
+        <button 
+          type="button" 
+          class="btn btn-tn btn-success w-100 w-sm-auto"
           [disabled]="compartiendo"
           (click)="publicarAleatoria()">
           <i class="fa fa-whatsapp"></i>

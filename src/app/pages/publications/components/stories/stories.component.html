@@ -1,0 +1,127 @@
+<br>
+<div class="row">
+  <div class="col-12" style="text-align: right">
+    <button style="display: inline-block;" type="button" class="btn btn-tn btn-primary"
+      title="Refrescar"
+      (click)="refrescar()">
+      <i class="fa fa-refresh"></i>
+    </button>
+  </div>
+</div>
+
+<br>
+<div class="form-row mb-3" *ngIf="userRole === 1">
+  <div class="col-md-4 offset-md-3 col-sm-12 form-group">
+    <label class="form-control-label" for="userIdSel">Filtrar por Vendedor:</label>
+    <select
+      class="form-control" id="userIdSel" 
+      [(ngModel)]="userIdSel" 
+      (change)="onEmpleadoChange($event.target.value)">
+      <option value="1">Mis Publicaciones (Admin)</option>
+      <option *ngFor="let emp of empleados" [value]="emp.id">
+        {{ emp.nombre }}
+      </option>
+    </select>
+  </div>
+  <div class="col-md-2 col-sm-12 form-group d-flex align-items-end">
+      <button 
+      class="btn btn-info btn-block btn-tn" 
+      (click)="limpiar()">
+      Limpiar
+      </button>
+  </div>
+</div>
+
+<div class="row" *ngIf="!loading && listado.length === 0">
+  <div class="col-12">
+    <nb-card status="success">
+      <nb-card-body class="text-center py-5">
+        <h5>¡Todo listo!</h5>
+        <p class="mb-0">No hay publicaciones pendientes por compartir en este momento.</p>
+      </nb-card-body>
+    </nb-card>
+  </div>
+</div>
+
+<div class="row" *ngIf="listado.length > 0">
+  <div class="col-12"> 
+    <div class="alert alert-info d-flex align-items-center" role="alert">
+      <!-- Icono de información o usuario -->
+      <i class="fa fa-info-circle mr-2" aria-hidden="true"></i> 
+      <div>
+        Utiliza tu teléfono para compartir las publicaciones en tus stories de WhatsApp.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- padding-bottom para que el botón fijo no tape el último item -->
+<div style="padding-bottom: 80px;">
+  <div class="row" *ngFor="let item of listado; let i = index">
+    <div class="col-12">
+      <strong>Proveedor:</strong> {{ item.supplier?.razon_social }}
+    </div>
+    <div *ngFor="let img of item.images" class="col-4 col-md-2"
+      style="margin-bottom: 10px;">
+      <div class="img-wrapper" 
+        [class.disabled]="!img.selected && countSelected >= 10"
+        (click)="toggleImageSelected(img)">
+        <img [src]="img.url"
+             class="story-img"
+             [class.img-selected]="img.selected">
+        <span class="check-badge" *ngIf="img.selected">
+          <i class="fa fa-check"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Botón fijo abajo, siempre visible -->
+<div style="
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+  padding: 12px 16px;
+  z-index: 1050;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+">
+  <div class="d-flex align-items-center" style="gap: 8px;">
+    <button
+      type="button"
+      class="btn btn-tn btn-outline-secondary"
+      [disabled]="compartiendo || countSelected === 0"
+      (click)="limpiarSeleccion()"
+      title="Limpiar selección">
+      <i class="fa fa-eraser"></i>
+      Limpiar
+    </button>
+    <span class="text-muted" style="font-size: 0.85rem;">
+      <strong>{{ countSelected }}</strong> / 10
+    </span>
+  </div>
+
+  <button
+    type="button"
+    class="btn btn-tn btn-success"
+    [disabled]="compartiendo || countSelected === 0"
+    (click)="publicar()">
+    <i class="fa fa-whatsapp"></i>
+    {{ compartiendo ? 'Compartiendo...' : 'Publicar stories' }}
+  </button>
+</div>
+
+
+<toaster-container [toasterconfig]="config"></toaster-container>
+
+<div class="my-container">
+  <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '4px' }"></ngx-loading>
+</div>

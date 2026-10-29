@@ -85,6 +85,11 @@ export class SuppliersComponent implements OnInit {
   
   formFechas: FormGroup;
 
+  public tipos = [
+    {text : 'Socio', value : 1},
+    {text : 'Adicional', value : 2}
+  ];
+
   constructor(
       private modalService: NgbModal,
       private toasterService: ToasterService,

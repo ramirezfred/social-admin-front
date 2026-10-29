@@ -5,6 +5,7 @@ import { NbSpinnerService, NbThemeService } from '@nebular/theme';
 import { CatalogoComponent } from './components/catalogo/catalogo.component';
 import { ListaComponent } from './components/lista/lista.component';
 import { PublicationLinksComponent } from './components/publication-links/publication-links.component';
+import { StoriesComponent } from './components/stories/stories.component';
 
 @Component({
   selector: 'app-publications',
@@ -19,7 +20,8 @@ export class PublicationsComponent implements OnInit {
   selectedTab1 = true;   // Lista
   selectedTab2 = false;  // Crear
   selectedTab3 = false;  // Catalogo
-  selectedTab4 = false;  // Wa Sender
+  selectedTab4 = false;  // Links
+  selectedTab5 = false;  // Stories
 
   config: ToasterConfig = new ToasterConfig({
     positionClass: 'toast-top-right',
@@ -34,6 +36,7 @@ export class PublicationsComponent implements OnInit {
   @ViewChild(CatalogoComponent) CatalogoC: CatalogoComponent;
   @ViewChild(ListaComponent) ListaC: ListaComponent;
   @ViewChild(PublicationLinksComponent) PublicationLinksC: PublicationLinksComponent;
+  @ViewChild(StoriesComponent) StoriesC: StoriesComponent;
 
   // Variable para guardar temporalmente el ID
   idPublicacionParaEditar: any = null;
@@ -61,6 +64,11 @@ export class PublicationsComponent implements OnInit {
     this.selectedTab4 = tab === 4;
     if(tab === 4){
       this.PublicationLinksC.initComponent();
+    }
+
+    this.selectedTab5 = tab === 5;
+    if(tab === 5){
+      this.StoriesC.initComponent();
     }
   }
 

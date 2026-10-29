@@ -3,6 +3,7 @@ export interface PublicationImage {
   publication_id: number;
   image_path: string;
   url: string;
+  selected?: boolean;
 }
 
 export interface Supplier {

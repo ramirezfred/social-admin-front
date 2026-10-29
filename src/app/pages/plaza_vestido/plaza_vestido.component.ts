@@ -10,6 +10,7 @@ import { EmployeesComponent } from './components/employees/employees.component';
 import { StatisticsComponent } from './components/statistics/statistics.component';
 import { ExpensesAndPayrollComponent } from './components/expenses-and-payroll/expenses-and-payroll.component';
 import { CashClosesComponent } from './components/cash-closes/cash-closes.component';
+import { PickupComponent } from './components/pickup/pickup.component';
 
 import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 
@@ -52,6 +53,7 @@ export class PlazaVestidoComponent implements OnInit{
 	@ViewChild(StatisticsComponent) StatisticsC : StatisticsComponent;
 	@ViewChild(ExpensesAndPayrollComponent) ExpensesAndPayrollC : ExpensesAndPayrollComponent;
 	@ViewChild(CashClosesComponent) CashClosesC : CashClosesComponent;
+	@ViewChild(PickupComponent) PickupC : PickupComponent;
 
 	selectedTab1 = true;
 	selectedTab2 = false;
@@ -60,6 +62,7 @@ export class PlazaVestidoComponent implements OnInit{
 	selectedTab5 = false;
 	selectedTab6 = false;
 	selectedTab7 = false;
+	selectedTab8 = false;
 
 	count_p_cotiznes1 = 0;
 
@@ -158,6 +161,7 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = false;
 			this.selectedTab6 = false;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 			this.QuotesC.initComponent();
 		}else if(index == 2){
 			this.selectedTab1 = false;
@@ -167,6 +171,7 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = false;
 			this.selectedTab6 = false;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 			this.HistoryC.initComponent();
 		}else if(index == 3){
 			this.selectedTab1 = false;
@@ -176,6 +181,7 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = false;
 			this.selectedTab6 = false;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 			this.SuppliersC.initComponent();
 		}else if(index == 4 && this.userRole === 1){
 			this.selectedTab1 = false;
@@ -185,6 +191,7 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = false;
 			this.selectedTab6 = false;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 			this.EmployeesC.initComponent();
 		}else if(index == 5 && this.userRole === 1){
 			this.selectedTab1 = false;
@@ -194,6 +201,7 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = true;
 			this.selectedTab6 = false;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 		}else if(index == 6 && this.userRole === 1){
 			this.selectedTab1 = false;
 			this.selectedTab2 = false;
@@ -202,12 +210,23 @@ export class PlazaVestidoComponent implements OnInit{
 			this.selectedTab5 = false;
 			this.selectedTab6 = true;
 			this.selectedTab7 = false;
+			this.selectedTab8 = false;
 			this.ExpensesAndPayrollC.initComponent();
 		}else if(index == 7 && this.userRole === 1){
 
 			this.formLogin.password = null;
 			this.open(this.modalPassword);
 
+		}else if(index == 8){
+			this.selectedTab1 = false;
+			this.selectedTab2 = false;
+			this.selectedTab3 = false;
+			this.selectedTab4 = false;
+			this.selectedTab5 = false;
+			this.selectedTab6 = false;
+			this.selectedTab7 = false;
+			this.selectedTab8 = true;
+			this.PickupC.initComponent();
 		}
 
 	}
@@ -266,6 +285,7 @@ export class PlazaVestidoComponent implements OnInit{
 				that.selectedTab5 = false;
 				that.selectedTab6 = false;
 				that.selectedTab7 = true;
+				that.selectedTab8 = false;
 				that.CashClosesC.initComponent();
 			  
 			}else if(data.user.id && data.user.tipo != 1){

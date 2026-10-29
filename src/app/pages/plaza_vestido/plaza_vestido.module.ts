@@ -14,6 +14,7 @@ import { EmployeesComponent }   from './components/employees/employees.component
 import { StatisticsComponent } from './components/statistics/statistics.component';
 import { ExpensesAndPayrollComponent } from './components/expenses-and-payroll/expenses-and-payroll.component';
 import { CashClosesComponent } from './components/cash-closes/cash-closes.component';
+import { PickupComponent } from './components/pickup/pickup.component';
 
 @NgModule({
   imports: [
@@ -39,7 +40,8 @@ import { CashClosesComponent } from './components/cash-closes/cash-closes.compon
     EmployeesComponent,
     StatisticsComponent,
     ExpensesAndPayrollComponent,
-    CashClosesComponent
+    CashClosesComponent,
+    PickupComponent
   ],
    providers: [
 

@@ -151,7 +151,12 @@
             <div class="col-12">
                 <div class="form-group">
                     <label class="form-control-label" for="input-tipo">Tipo</label>
-                    <input type="text" id="input-tipo" class="form-control" placeholder="Ej: Socio" formControlName="tipo" [class.is-invalid]="tipoNoValido">
+                    <select
+                        class="form-control" id="tipo" formControlName="tipo">
+                        <option *ngFor="let tipo of tipos" [value]="tipo.text">
+                            {{ tipo.text }}
+                        </option>
+                    </select>
                     <small *ngIf="tipoNoValido" style="color: #dc3545 !important;">
                         Campo inválido
                     </small>

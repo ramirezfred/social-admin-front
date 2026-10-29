@@ -1,0 +1,357 @@
+
+<div>
+    <br>
+    <div class="row">
+        <div class="col-6">
+            <button style="background:#dc3545; color:#fff;"
+                class="btn btn-tn" 
+                (click)="descargarComprobante()"
+                [disabled]="ruta.length === 0">
+                Generar PDF
+            </button>
+        </div>
+        <div class="col-6" style="text-align: right">
+            <button style="display: inline-block;" type="button" class="btn btn-icon btn-tn btn-primary" 
+                title="Refresh" (click)="refreshTabla()"> 
+                    <i class="fa fa-refresh icon-refresh"></i>
+            </button>
+        </div>
+    </div>
+    <br>
+
+    <div class="row" *ngIf="cargandoRuta">
+        <div class="col-12 text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Cargando ruta...</span>
+            </div>
+            <p class="mt-2">Obteniendo ordenes en curso y ubicaciones...</p>
+        </div>
+    </div>
+
+    <div class="row" *ngIf="!cargandoRuta && ruta.length === 0">
+        <div class="col-12">
+            <nb-card status="success">
+            <nb-card-body class="text-center py-5">
+                <h5>¡Todo listo!</h5>
+                <p class="mb-0">No hay prendas pendientes por recolectar en este momento.</p>
+            </nb-card-body>
+            </nb-card>
+        </div>
+    </div>
+
+    <!-- Listado de Proveedores -->
+    <div class="row" *ngFor="let supplier of ruta">
+    <div class="col-12">
+        <nb-card status="primary" class="shadow-sm">
+        <nb-card-header class="d-flex justify-content-between align-items-center">
+            <div>
+            <h5 class="mb-0 text-white">{{ supplier.razon_social }}</h5>
+            <small class="text-white">
+                <i class="nb-location"></i> {{ supplier.direccion || 'Sin dirección registrada' }}
+            </small>
+            </div>
+            <div class="text-right">
+            <!-- <span class="badge badge-light p-2 font-weight-bold">
+                <i class="nb-phone"></i> {{ supplier.telefono || supplier.contacto || 'N/A' }}
+            </span> -->
+
+                <button 
+                    type="button" 
+                    class="btn btn-sm btn-tn btn-primary" 
+                    (click)="toggleProveedor(supplier); $event.stopPropagation()"
+                >
+                    <i [ngClass]="supplier.colapsado ? 'nb-arrow-down' : 'nb-arrow-up'"></i>
+                    <span class="ml-1 d-none d-sm-inline">
+                    {{ supplier.colapsado ? 'Detalles' : 'Ocultar' }}
+                    </span>
+                </button>
+
+            </div>
+        </nb-card-header>
+
+        <nb-card-body class="p-1" *ngIf="!supplier.colapsado">
+
+            <!-- Cotizaciones del Proveedor -->
+            <div *ngFor="let quote of supplier.quotes" class="mb-4 border-bottom pb-3">
+            
+            <!-- ENCABEZADO DE LA COTIZACIÓN -->
+            <div class="d-flex justify-content-between align-items-center mb-3 bg-light p-2 rounded">
+                <div>
+                    <strong>{{ quote.folio }}</strong>
+                    <!-- <span class="text-muted d-block d-sm-inline"> — {{ quote.cliente }}</span> -->
+                </div>
+                <!-- <span class="badge badge-info">{{ quote.estado }}</span> -->
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 1. VISTA MÓVIL (Se muestra en pantallas < 768px) -->
+            <!-- ========================================================== -->
+            <div class="d-block d-md-none">
+                <div *ngFor="let detalle of quote.detalles" class="card mb-3 border shadow-sm">
+                <div class="card-body p-1">
+                    
+                    <!-- Fila superior: Imagen + Modelo + Talla/Color -->
+                    <div class="d-flex align-items-start mb-2">
+                    
+                    <!-- Foto -->
+                    <div class="mr-3 position-relative" style="min-width: 60px;">
+                        <div *ngIf="detalle.imagenes && detalle.imagenes.length > 0; else noImgMobile">
+                        <img 
+                            [src]="detalle.imagenes[0]" 
+                            class="img-thumbnail cursor-pointer" 
+                            style="width: 60px; height: 60px; object-fit: cover;"
+                            (click)="abrirGaleria(detalle.imagenes, 0)"
+                        />
+                        <span 
+                            *ngIf="detalle.imagenes.length > 1" 
+                            class="badge badge-pill badge-dark position-absolute"
+                            style="top: -5px; right: -5px; font-size: 10px;"
+                        >
+                            +{{ detalle.imagenes.length - 1 }}
+                        </span>
+                        </div>
+                        <ng-template #noImgMobile>
+                        <div class="bg-light text-center rounded py-3 border text-muted" style="width: 60px; font-size: 10px;">
+                            Sin foto
+                        </div>
+                        </ng-template>
+                    </div>
+
+                    <!-- Info del producto -->
+                    <div class="w-100">
+                        <h6 class="mb-1 font-weight-bold text-dark">{{ detalle.modelo }}</h6>
+                        <div class="mb-1">
+                            <span class="badge badge-outline-secondary mr-1">{{ detalle.talla }}</span>
+                            <span class="badge badge-outline-info">{{ detalle.color }}</span>
+                        </div>
+                        <!-- <small *ngIf="detalle.publication_id" class="text-muted d-block">
+                            Pub. #{{ detalle.publication_id }}
+                        </small> -->
+                    </div>
+                    </div>
+
+                    <!-- Fila central: Progreso de Recolección -->
+                    <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded mb-3">
+                    <span class="small font-weight-bold text-secondary">Progreso:</span>
+                    <div class="text-right">
+                        <span class="font-weight-bold text-dark">{{ detalle.cantidad_recolectada }} / {{ detalle.cantidad_total }}</span>
+                        <small class="text-danger d-block" *ngIf="detalle.cantidad_pendiente > 0">
+                        (Faltan {{ detalle.cantidad_pendiente }})
+                        </small>
+                    </div>
+                    </div>
+
+                    <!-- Fila inferior: Captura de Recolección -->
+                    <div *ngIf="!detalle.cargando">
+                    <div class="input-group">
+                        <input 
+                        type="number" 
+                        class="form-control text-center font-weight-bold" 
+                        [(ngModel)]="detalle.cantidad_input"
+                        [max]="detalle.cantidad_pendiente"
+                        min="1"
+                        />
+                        <div class="input-group-append">
+                        <button 
+                            class="btn btn-sm btn-tn btn-success px-3" 
+                            (click)="guardarRecoleccion(detalle)"
+                            [disabled]="!detalle.cantidad_input || detalle.cantidad_input <= 0"
+                            title="Guardar esta cantidad"
+                        >
+                            <i class="nb-checkmark"></i>
+                        </button>
+                        <button 
+                            class="btn btn-sm btn-tn btn-outline-primary px-3" 
+                            (click)="guardarRecoleccion(detalle, true)"
+                            title="Recolectar todo lo pendiente"
+                        >
+                            TODO
+                        </button>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div *ngIf="detalle.cargando" class="text-center py-2">
+                        <i class="fa fa-spinner fa-spin text-primary"></i>
+                        <small class="ml-2">Guardando...</small>
+                    </div>
+
+                </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 2. VISTA ESCRITORIO (Se muestra en pantallas >= 768px) -->
+            <!-- ========================================================== -->
+            <div class="d-none d-md-block table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                    <th style="width: 80px;">Fotos</th>
+                    <th>Modelo</th>
+                    <th>Talla / Color</th>
+                    <th class="text-center">Progreso</th>
+                    <th style="width: 240px;" class="text-right">Acción Recolección</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let detalle of quote.detalles">
+                    
+                    <!-- Fotos -->
+                    <td class="align-middle">
+                        <div *ngIf="detalle.imagenes && detalle.imagenes.length > 0; else noImgDesktop" class="position-relative d-inline-block">
+                        <img 
+                            [src]="detalle.imagenes[0]" 
+                            class="img-thumbnail cursor-pointer" 
+                            style="width: 48px; height: 48px; object-fit: cover;"
+                            (click)="abrirGaleria(detalle.imagenes, 0)"
+                        />
+                        <span 
+                            *ngIf="detalle.imagenes.length > 1" 
+                            class="badge badge-pill badge-dark position-absolute"
+                            style="top: -5px; right: -5px; font-size: 10px;"
+                        >
+                            +{{ detalle.imagenes.length - 1 }}
+                        </span>
+                        </div>
+                        <ng-template #noImgDesktop>
+                        <span class="badge badge-secondary">Sin foto</span>
+                        </ng-template>
+                    </td>
+
+                    <!-- Modelo -->
+                    <td class="align-middle">
+                        <strong>{{ detalle.modelo }}</strong>
+                        <!-- <small *ngIf="detalle.publication_id" class="d-block text-muted">
+                            Pub. #{{ detalle.publication_id }}
+                        </small> -->
+                    </td>
+
+                    <!-- Talla / Color -->
+                    <td class="align-middle">
+                        <span class="badge badge-outline-secondary mr-1">{{ detalle.talla }}</span>
+                        <span class="badge badge-outline-info">{{ detalle.color }}</span>
+                    </td>
+
+                    <!-- Progreso -->
+                    <td class="text-center align-middle">
+                        <div class="font-weight-bold">
+                        {{ detalle.cantidad_recolectada }} / {{ detalle.cantidad_total }}
+                        </div>
+                        <small class="text-danger" *ngIf="detalle.cantidad_pendiente > 0">
+                        Faltan: {{ detalle.cantidad_pendiente }}
+                        </small>
+                    </td>
+
+                    <!-- Acción -->
+                    <td class="text-right align-middle">
+                        <div class="input-group input-group-sm justify-content-end" *ngIf="!detalle.cargando">
+                        <input 
+                            type="number" 
+                            class="form-control form-control-sm text-center" 
+                            style="max-width: 70px;" 
+                            [(ngModel)]="detalle.cantidad_input"
+                            [max]="detalle.cantidad_pendiente"
+                            min="1"
+                        />
+                        <div class="input-group-append">
+                            <button 
+                            class="btn btn-sm btn-tn btn-success" 
+                            (click)="guardarRecoleccion(detalle)"
+                            [disabled]="!detalle.cantidad_input || detalle.cantidad_input <= 0"
+                            >
+                            <i class="nb-checkmark"></i>
+                            </button>
+                            <button 
+                            class="btn btn-sm btn-tn btn-outline-primary" 
+                            (click)="guardarRecoleccion(detalle, true)"
+                            >
+                            TODO
+                            </button>
+                        </div>
+                        </div>
+
+                        <div *ngIf="detalle.cargando" class="text-center py-2">
+                            <i class="fa fa-spinner fa-spin text-primary"></i>
+                            <small class="ml-2">Guardando...</small>
+                        </div>
+                    </td>
+
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+
+            </div>
+
+        </nb-card-body>
+        </nb-card>
+    </div>
+    </div>
+
+</div>
+
+<!-- Modal Interactivo para la Galería de Imágenes -->
+<div class="modal-backdrop fade show" *ngIf="modalAbierta" (click)="cerrarModal()"></div>
+
+<div class="modal d-block" tabindex="-1" *ngIf="modalAbierta" (click)="cerrarModal()">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0 text-center" (click)="$event.stopPropagation()">
+      
+      <!-- Contenedor principal de la imagen y controles -->
+      <div class="modal-body position-relative p-0 d-flex justify-content-center align-items-center">
+        
+        <!-- Botón CERRAR -->
+        <button 
+          type="button" 
+          class="close text-white position-absolute" 
+          style="top: -35px; right: 10px; font-size: 2rem; opacity: 0.9; outline: none; z-index: 1060;" 
+          (click)="cerrarModal()"
+        >
+          &times;
+        </button>
+
+        <!-- Botón ANTERIOR (Solo si hay más de 1 imagen) -->
+        <button 
+          *ngIf="imagenesModal.length > 1" 
+          class="btn btn-dark position-absolute btn-nav-galeria" 
+          style="left: 10px; z-index: 1060;"
+          (click)="anteriorImagen($event)"
+        >
+          <i class="nb-arrow-left"></i>
+        </button>
+
+        <!-- Imagen Actual -->
+        <img 
+          [src]="imagenesModal[indiceImagenActual]" 
+          class="img-fluid rounded shadow-lg" 
+          style="max-height: 80vh; object-fit: contain;"
+        />
+
+        <!-- Botón SIGUIENTE (Solo si hay más de 1 imagen) -->
+        <button 
+          *ngIf="imagenesModal.length > 1" 
+          class="btn btn-dark position-absolute btn-nav-galeria" 
+          style="right: 10px; z-index: 1060;"
+          (click)="siguienteImagen($event)"
+        >
+          <i class="nb-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Footer indicador de posición (Ejemplo: "2 / 5") -->
+      <div class="text-white mt-2" *ngIf="imagenesModal.length > 1">
+        <span class="badge badge-dark px-3 py-2">
+          {{ indiceImagenActual + 1 }} / {{ imagenesModal.length }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<toaster-container [toasterconfig]="config"></toaster-container>
+
+<div class="my-container">
+    <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '4px' }"></ngx-loading>
+</div>
