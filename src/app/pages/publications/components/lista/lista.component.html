@@ -58,8 +58,9 @@
     </div>
     <br>
     <div class="row justify-content-sm-end align-items-center">
-      <!-- Fila 1 en móvil / Grupo 1: Editar y Eliminar -->
-      <div class="col-12 col-sm-auto d-flex justify-content-end mb-2 mb-sm-0">
+
+      <!-- Fila 1 en móvil / Grupo 1: Editar, Aprobar/Etiqueta y Eliminar -->
+      <div class="col-12 col-sm-auto d-flex justify-content-end mb-2 mb-sm-0 align-items-center">
         <button
           type="button" 
           class="btn btn-tn btn-info mr-2"
@@ -67,6 +68,25 @@
           (click)="editar(publicacionActual)">
           <i class="fa fa-edit"></i>
         </button>
+
+        <!-- Botón Aprobar solo si NO está aprobada -->
+        <button
+          *ngIf="!publicacionActual.aprobada"
+          type="button"
+          class="btn btn-tn btn-warning mr-2"
+          title="Aprobar"
+          (click)="aprobarPublicacion()">
+          <i class="fa fa-check"></i> Aprobar
+        </button>
+
+        <!-- Etiqueta Aprobada si ya lo está -->
+        <span
+          *ngIf="publicacionActual.aprobada"
+          class="badge badge-success mr-2"
+          style="padding: 8px 10px; font-size: 0.85em;">
+          <i class="fa fa-check-circle"></i> Aprobada
+        </span>
+
         <button 
           type="button" 
           class="btn btn-tn btn-danger mr-sm-2"
@@ -98,7 +118,8 @@
         <button 
           type="button" 
           class="btn btn-tn btn-success w-100 w-sm-auto"
-          [disabled]="compartiendo"
+          [disabled]="compartiendo || !publicacionActual.aprobada"
+          [title]="publicacionActual.aprobada ? 'Publicar en WhatsApp' : 'Debes aprobar la publicación primero'"
           (click)="publicarAleatoria()">
           <i class="fa fa-whatsapp"></i>
           {{ compartiendo ? 'Compartiendo...' : 'Publicar en WhatsApp' }}

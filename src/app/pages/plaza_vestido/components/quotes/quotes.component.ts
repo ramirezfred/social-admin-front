@@ -180,6 +180,9 @@ export class QuotesComponent implements OnInit, OnDestroy {
   modalProveedoresVisible   = false;
   @ViewChild('modalProveedores') modalProveedores : ElementRef;
   proveedoresConPedidos: any[] = [];
+  total_bruto_general = 0;
+  total_comision_general = 0;
+  total_neto_general = 0;
 
   constructor(private modalService: NgbModal,
       private toasterService: ToasterService,
@@ -1688,6 +1691,11 @@ solo responde a este mensaje.
   getSuppliersConPedidosEnCurso() {
     
     this.proveedoresConPedidos = [];
+
+    this.total_bruto_general = 0;
+    this.total_comision_general = 0;
+    this.total_neto_general = 0;
+
     this.loading = true;
 
     var that = this;
@@ -1700,10 +1708,14 @@ solo responde a este mensaje.
 
         that.proveedoresConPedidos = response.data || [];  
 
+        that.total_bruto_general = response.totales.total_bruto_general || 0;
+        that.total_comision_general = response.totales.total_comision_general || 0;
+        that.total_neto_general = response.totales.total_neto_general || 0;
+
         that.loading = false;
         
         that.modalProveedoresVisible = true;
-        that.open(that.modalProveedores);
+        that.open2(that.modalProveedores);
         
       },
       error(msg) {
@@ -1728,6 +1740,33 @@ solo responde a este mensaje.
     var that = this;
 
     this.api_serv.getQuery(`plaza_vestido/pdf-report/pdf-pedidos-encurso/${ supplierId }/${ this.userIdSel }`)
+    .subscribe({
+      next(response : any) {
+           
+        console.log(response);
+
+        that.loading = false;
+        
+        var objeto_window_referencia;
+        var configuracion_ventana = "menubar=yes,location=yes,resizable=yes,scrollbars=yes,status=yes";
+        objeto_window_referencia = window.open(response.data, "PDF", configuracion_ventana);
+
+      },
+      error(msg) {
+        console.log(msg);
+        that.loading = false;
+        that.tratarError(msg);
+      }
+    });
+  }
+
+  pdfPedidosEnCursoGeneral() {
+    
+    this.loading = true;
+
+    var that = this;
+
+    this.api_serv.getQuery(`plaza_vestido/pdf-report/pdf-pedidos-encurso-general?user_id=${ this.userIdSel }`)
     .subscribe({
       next(response : any) {
            

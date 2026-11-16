@@ -93,6 +93,10 @@ export class PublicationService implements OnDestroy {
     return this.http.put<any>(`${this.apiUrl}/publish-stories`, { array_ids });
   }
 
+  aprobar(id: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/aprobar`, {});
+  }
+
   // ---- Crear con soporte offline ----
   async crearConOffline(
     userId: number,

@@ -22,6 +22,17 @@
                 id="selectedEndDate" />
             </div>
 
+            <div class="col-md-4 col-sm-12 form-group">
+                <label class="form-control-label" for="tipo">Tipo:</label>
+                <select
+                    class="form-control" id="tipo" 
+                    formControlName="tipo_catalogo" >
+                    <option value="plaza">Plaza del Vestido</option>
+                    <option value="general">General</option>
+                    <option value="girchop">Girchop</option>
+                </select>
+            </div>
+
             <div class="col-md-4 col-sm-12">
                 <div class="row">
                     <div class="col-12">
@@ -79,7 +90,7 @@
 
         <div class="form-row" *ngIf="userRole !== 1"> 
 
-            <div class="col-md-2 offset-md-2 col-sm-12 form-group">
+            <div class="col-md-2 col-sm-12 form-group">
                 <label for="selectedStartDate">Fecha inicial:</label>
                 <input 
                 type="date"
@@ -95,6 +106,17 @@
                 class="form-control" 
                 formControlName="fecha_fin" 
                 id="selectedEndDate" />
+            </div>
+
+            <div class="col-md-4 col-sm-12 form-group">
+                <label class="form-control-label" for="tipo">Tipo:</label>
+                <select
+                    class="form-control" id="tipo" 
+                    formControlName="tipo_catalogo" >
+                    <option value="plaza">Plaza del Vestido</option>
+                    <option value="general">General</option>
+                    <option value="girchop">Girchop</option>
+                </select>
             </div>
 
             <div class="col-md-4 col-sm-12">
@@ -139,19 +161,15 @@
 
         </div>
 
-        <div class="row">
-            <div class="col-md-2 offset-md-2 col-sm-12 form-group d-flex align-items-end">
-                <button 
-                class="btn btn-primary btn-block btn-tn" 
-                (click)="generarCatalogo()">
-                Generar
+        <div class="row justify-content-center">
+            <div class="col-md-2 col-sm-12 form-group d-flex align-items-end">
+                <button class="btn btn-primary btn-block btn-tn" (click)="generarCatalogo()">
+                    Generar
                 </button>
             </div>
             <div class="col-md-2 col-sm-12 form-group d-flex align-items-end">
-                <button 
-                class="btn btn-info btn-block btn-tn" 
-                (click)="limpiar()">
-                Limpiar
+                <button class="btn btn-info btn-block btn-tn" (click)="limpiar()">
+                    Limpiar
                 </button>
             </div>
         </div>

@@ -453,6 +453,37 @@
             Método de pago: {{ selectObj?.metodo_pago | titlecase }}
         </p>   
         
+        <div class="row mt-2" *ngIf="selectObj?.documents && selectObj.documents.length > 0">
+            <div class="col-12">
+                <label class="form-control-label mb-2">
+                Comprobantes adjuntos
+                <span class="badge badge-info">{{ selectObj.documents.length }}</span>
+                </label>
+
+                <ul class="list-group">
+                <li *ngFor="let item of selectObj.documents; let i = index"
+                    class="list-group-item d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center" style="min-width:0;">
+                    <i class="fa mr-2"
+                        [ngClass]="esPdf(item) ? 'fa-file-pdf-o text-danger' : 'fa-file-image-o text-primary'"
+                        style="font-size: 1.3rem;"></i>
+                    <div style="min-width:0;">
+                        <small class="text-muted">Comprobante {{ i + 1 }}</small>
+                    </div>
+                    </div>
+
+                    <a *ngIf="item.url"
+                    [href]="item.url"
+                    target="_blank"
+                    class="btn btn-tn btn-sm btn-outline-info"
+                    title="Ver comprobante">
+                    <i class="fa fa-eye"></i> Ver
+                    </a>
+                </li>
+                </ul>
+            </div>
+            </div>
+
     </div>
     
   </div>
@@ -557,6 +588,35 @@
                 </select>
             </div>
         </div>
+
+        <!-- CAMPO DE COMPROBANTE (Solo en Transferencia) -->
+        <div class="row" style="margin-top:20px;" *ngIf="formPago.tipo === 'transferencia'">
+            <div class="col-12" >
+                <label class="form-control-label">Comprobante(s) de pago (PDF o Imagen) <span class="text-danger">*</span></label>
+                <input type="file"
+                    #inputComprobantes 
+                    class="form-control-file" 
+                    accept="image/*,application/pdf"
+                    multiple
+                    (change)="onFileChange($event)">
+                <small class="text-muted d-block">Formato: JPG, PNG, PDF (máx. 5MB por archivo)</small>
+                
+                <!-- Lista de archivos seleccionados -->
+                <ul class="list-unstyled mt-2" *ngIf="comprobantesArchivos.length > 0">
+                    <li *ngFor="let file of comprobantesArchivos; let i = index" 
+                        class="d-flex align-items-center justify-content-between border-bottom py-1">
+                    <span>
+                        <i class="fa fa-file"></i> {{ file.name }} 
+                        <small class="text-muted">({{ (file.size / 1024 / 1024).toFixed(2) }} MB)</small>
+                    </span>
+                    <button type="button" class="btn btn-tn btn-sm btn-link text-danger" (click)="removeFile(i)">
+                        <i class="fa fa-times"></i> Quitar
+                    </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
     </div>
 
     <div class="row mt-4">
@@ -571,7 +631,8 @@
     <button type="button" class="btn btn-tn btn-secondary" (click)="c('Close click')">Cancelar</button>
     <button 
         type="button" class="btn btn-tn btn-danger" 
-        (click)="ejecutarCorte()" [disabled]="corte === 'A' && (!formPago.tipo || formPago.tipo === '')">
+        (click)="ejecutarCorte()" 
+        [disabled]="corte === 'A' && (!formPago.tipo || formPago.tipo === '') || (formPago.tipo === 'transferencia' && comprobantesArchivos.length === 0)">
             Aceptar
     </button>
   </div>

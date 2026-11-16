@@ -20,6 +20,7 @@ export interface Publication {
   id?: number;
   supplier_id: number;
   texto: string;
+  aprobada: boolean;
   estado: 'borrador' | 'publicada';
   publication_date?: string;
   images: PublicationImage[];

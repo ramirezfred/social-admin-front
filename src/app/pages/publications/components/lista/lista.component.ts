@@ -233,7 +233,7 @@ export class ListaComponent implements OnInit {
     this.api_serv.getQuery(`plaza_vestido/employees`)
     .subscribe({
       next(response : any) {
-        console.log(response);
+        // console.log(response);
         that.empleados = response.data;
 
       },
@@ -259,7 +259,14 @@ export class ListaComponent implements OnInit {
     this.publicationService.index(userId)
     .subscribe({
       next(response: Publication[]) {
-        that.listado = response;
+        
+        // Ordenar: no aprobadas primero
+        that.listado = response.sort((a: any, b: any) => {
+          const aA = a.aprobada ? 1 : 0;
+          const bA = b.aprobada ? 1 : 0;
+          return aA - bA;
+        });
+
         that.filteredItems = that.listado;
         that.init();
         that.loading = false;
@@ -269,8 +276,11 @@ export class ListaComponent implements OnInit {
         } else if (that.modoAleatorio) {
           // Al refrescar en modo aleatorio, reiniciar y mostrar una nueva publicación
           that.indicesUsados = [];
+          that.historial = [];
           that.siguienteAleatoria();
         }
+
+        console.log('Listado de publicaciones cargado:', that.listado);
 
         that.cont_publications_event.emit(that.listado.length);
       },
@@ -370,23 +380,38 @@ export class ListaComponent implements OnInit {
   }
 
   siguienteAleatoria(): void {
-    // Indices disponibles — los que no han sido usados aún
-    const disponibles = this.listado
-      .map((_, i) => i)
-      .filter(i => !this.indicesUsados.includes(i));
+    // 1. Priorizar las NO aprobadas que aún no se hayan usado
+    const noAprobadasDisponibles = this.listado
+      .map((p, i) => ({ p, i }))
+      .filter(x => !x.p.aprobada && !this.indicesUsados.includes(x.i))
+      .map(x => x.i);
 
-    if (disponibles.length === 0) {
-      this.showToast('info', 'Info!', 'Ya recorriste todas las publicaciones. Recargando...');
-      this.refrescarModoAleatorio();
-      return;
+    let randomIndex: number;
+
+    if (noAprobadasDisponibles.length > 0) {
+      // Hay no aprobadas disponibles → elegir entre ellas
+      randomIndex = noAprobadasDisponibles[
+        Math.floor(Math.random() * noAprobadasDisponibles.length)
+      ];
+    } else {
+      // No quedan no aprobadas → aleatoria normal entre las restantes
+      const disponibles = this.listado
+        .map((_, i) => i)
+        .filter(i => !this.indicesUsados.includes(i));
+
+      if (disponibles.length === 0) {
+        this.showToast('info', 'Info!', 'Ya recorriste todas las publicaciones. Recargando...');
+        this.refrescarModoAleatorio();
+        return;
+      }
+
+      randomIndex = disponibles[Math.floor(Math.random() * disponibles.length)];
     }
 
-    // Guardamos la publicación actual en el historial antes de pasar a la siguiente
     if (this.publicacionActual) {
       this.historial.push(this.publicacionActual);
     }
 
-    const randomIndex = disponibles[Math.floor(Math.random() * disponibles.length)];
     this.indicesUsados.push(randomIndex);
     this.publicacionActual = this.listado[randomIndex];
   }
@@ -522,4 +547,33 @@ export class ListaComponent implements OnInit {
   }
   //#endregion
 
+  // ---- Aprobar publicación ----
+  aprobarPublicacion(): void {
+    if (!this.publicacionActual) { return; }
+
+    this.loading = true;
+    var that = this;
+    const id = this.publicacionActual.id;
+
+    this.publicationService.aprobar(id).subscribe({
+      next: (response: any) => {
+        that.loading = false;
+
+        // Actualizar en el listado local (mismo objeto referenciado)
+        const idx = that.listado.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          that.listado[idx].aprobada = true;
+        }
+        if (that.publicacionActual && that.publicacionActual.id === id) {
+          that.publicacionActual.aprobada = true;
+        }
+
+        // that.showToast('success', 'Success!', 'Publicación aprobada.');
+      },
+      error: (msg) => {
+        that.loading = false;
+        that.tratarError(msg);
+      }
+    });
+  }
 }

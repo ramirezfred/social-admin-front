@@ -205,6 +205,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     if (this.myForm.value.fecha_inicio) params.append('fecha_inicio', this.myForm.value.fecha_inicio);
     if (this.myForm.value.fecha_fin)    params.append('fecha_fin', this.myForm.value.fecha_fin);
     if (this.myForm.value.supplier_id)  params.append('supplier_id', this.myForm.value.supplier_id);
+    if (this.myForm.value.tipo_catalogo) params.append('tipo_catalogo', this.myForm.value.tipo_catalogo);
 
     let userId = Number(this.myForm.value.user_id);
     if(userId !== 0){
@@ -241,7 +242,8 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       supplier_razon_social  : [''],
       fecha_inicio: ['', Validators.required], 
       fecha_fin: ['', Validators.required],
-      user_id: [this.userIdSel, Validators.required]
+      user_id: [this.userIdSel, Validators.required],
+      tipo_catalogo: ['plaza', Validators.required] // por defecto plaza
 
     }); 
   
@@ -321,14 +323,16 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       this.myForm.patchValue({
         supplier_id: '',
         supplier_razon_social: '',
-        user_id: '1' // por defecto admin
+        user_id: '1', // por defecto admin
+        tipo_catalogo: 'plaza' // por defecto plaza
       }, { emitEvent: false }); // importante
 
     }else{ // vendedor
 
       this.myForm.patchValue({
         supplier_id: '',
-        supplier_razon_social: ''
+        supplier_razon_social: '',
+        tipo_catalogo: 'plaza' // por defecto plaza
       }, { emitEvent: false }); // importante
 
     }

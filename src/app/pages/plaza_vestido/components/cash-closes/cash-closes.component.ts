@@ -79,6 +79,9 @@ export class CashClosesComponent implements OnInit {
     tipo: 'efectivo', 
   };
 
+  comprobantesArchivos: File[] = [];
+  @ViewChild('inputComprobantes') inputComprobantes: ElementRef;
+
   constructor(
       private modalService: NgbModal,
       private toasterService: ToasterService,
@@ -148,7 +151,7 @@ export class CashClosesComponent implements OnInit {
 
   }
 
-  //----Tabla<
+  // #region Tabla 1 - Proveedores con deudas pendientes
     public listado:any;
     filteredItems : any;
     pages : number = 4;
@@ -228,9 +231,9 @@ export class CashClosesComponent implements OnInit {
       this.currentIndex = index;
       this.refreshItems();
     }
-  //----Tabla>
+  // #endregion
 
-  //----Tabla 2<
+  // #region Tabla 2
     public listado2: any;
     filteredItems2: any;
     pages2: number = 4;
@@ -321,7 +324,7 @@ export class CashClosesComponent implements OnInit {
       this.currentIndex2 = index2;
       this.refreshItems2();
     }
-  //----Tabla 2>
+  // #endregion
 
   initComponent(){
     if(!this.bandera_init){
@@ -482,8 +485,13 @@ export class CashClosesComponent implements OnInit {
       tipo: '', 
     };
 
-    this.loading = true;
-    var that = this;
+    // Resetear array de archivos
+    this.comprobantesArchivos = [];
+    
+    // Resetear el input file (por si acaso)
+    if (this.inputComprobantes) {
+      this.inputComprobantes.nativeElement.value = '';
+    }
 
     this.loading = true;
     var that = this;
@@ -586,18 +594,68 @@ export class CashClosesComponent implements OnInit {
     }
   }
 
+  onFileChange(event: any) {
+    if (event.target.files && event.target.files.length > 0) {
+      const nuevosArchivos: File[] = Array.from(event.target.files);
+      
+      // Validar tamaño máximo (5MB por archivo)
+      const MAX_SIZE = 5 * 1024 * 1024;
+      const archivosValidos = nuevosArchivos.filter(file => {
+        if (file.size > MAX_SIZE) {
+          alert(`El archivo "${file.name}" excede los 5MB.`);
+          return false;
+        }
+        return true;
+      });
+      
+      // Agregar a la lista existente (permite agregar en varias selecciones)
+      this.comprobantesArchivos = [...this.comprobantesArchivos, ...archivosValidos];
+      
+      // Limpiar el input para permitir volver a seleccionar el mismo archivo
+      event.target.value = '';
+    }
+  }
+
+  removeFile(index: number) {
+    this.comprobantesArchivos.splice(index, 1);
+  }
+
+  // Determina si es PDF por la URL/extensión
+  esPdf(item: any): boolean {
+    const url = ((item && item.url) || '').toLowerCase();
+    return url.endsWith('.pdf');
+  }
+
   ejecutarCorteA(): void {
+
+    // Validación
+    if (this.formPago.tipo === 'transferencia' && this.comprobantesArchivos.length === 0) {
+      this.showToast('warning', 'Warning!', 'Debe adjuntar al menos un comprobante de pago.');
+      return;
+    }
 
     this.loading = true;
    
-    var datos= {
-      supplier_id : this.selectProveedor.supplier_id,
-      payment_method : this.formPago.tipo,
-    }
+    // var datos= {
+    //   supplier_id : this.selectProveedor.supplier_id,
+    //   payment_method : this.formPago.tipo,
+    // }
+
+    const formData = new FormData();
+  
+    // Datos del formulario
+    formData.append('supplier_id', this.selectProveedor.supplier_id);
+    formData.append('payment_method', this.formPago.tipo);
+    // ... otros campos
+    
+    // Archivos múltiples
+    this.comprobantesArchivos.forEach(file => {
+      formData.append('comprobantes[]', file, file.name);
+    });
 
     var that = this;
 
-    this.api_serv.postQuery(`plaza_vestido/cash-closes/corte-proveedor`, datos)
+    this.api_serv.postQueryUpload(`plaza_vestido/cash-closes/corte-proveedor`, formData)
     .subscribe({
       next(response : any) {
            
