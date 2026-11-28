@@ -240,7 +240,7 @@ export class PublicacionComponent implements OnInit, OnDestroy {
     this.formDinamico = this.fb.group({
       supplier_id           : ['', [Validators.required]],
       supplier_razon_social : ['', [Validators.required]],
-      // producto              : ['', [Validators.required]],
+      producto              : ['', [Validators.required]],
       tallas                : ['', [Validators.required]],
       colores               : ['', [Validators.required]],
       precio                : ['', [Validators.required]],
@@ -334,10 +334,10 @@ export class PublicacionComponent implements OnInit, OnDestroy {
            this.formDinamico.get('supplier_id').touched;
   }
 
-  // get din_productoNoValido() {
-  //   return this.formDinamico.get('producto').invalid &&
-  //          this.formDinamico.get('producto').touched;
-  // }
+  get din_productoNoValido() {
+    return this.formDinamico.get('producto').invalid &&
+           this.formDinamico.get('producto').touched;
+  }
 
   get din_tallasNoValido() {
     return this.formDinamico.get('tallas').invalid &&
@@ -550,12 +550,14 @@ export class PublicacionComponent implements OnInit, OnDestroy {
       let supplierId: number;
       let supplierRazonSocial: string;
       let texto: string;
+      let producto: string;
 
       // if (this.modoDinamico) {
         userId              = this.userId;
         supplierId          = Number(this.formDinamico.value.supplier_id);
         supplierRazonSocial = this.formDinamico.value.supplier_razon_social;
         texto               = this.generarTexto();
+        producto            = this.formDinamico.value.producto;
       // } 
 
       const resultado = await this.publicationService.crearConOffline(
@@ -563,6 +565,7 @@ export class PublicacionComponent implements OnInit, OnDestroy {
         supplierId,
         supplierRazonSocial,
         texto,
+        producto,
         this.archivosSeleccionados
       );
 
@@ -659,6 +662,57 @@ export class PublicacionComponent implements OnInit, OnDestroy {
     });
   }
 
+  //#region Codigo de producto
+
+  // ============================================================
+  // 1) Función que pides: recibe "YYMMDD-HHMMSS" y devuelve base36
+  // ============================================================
+  convertirFechaHoraABase36(fechaHora: string): string {
+    // fechaHora esperado: "261107-115118"
+    const partes = fechaHora.split('-');
+    if (partes.length !== 2) {
+      throw new Error('Formato esperado: YYMMDD-HHMMSS');
+    }
+
+    const fecha = partes[0]; // "261107"
+    const hora  = partes[1]; // "115118"
+
+    if (fecha.length !== 6 || hora.length !== 6) {
+      throw new Error('fecha y hora deben tener 6 dígitos cada una');
+    }
+
+    // Construir Date en UTC para evitar problemas de timezone
+    const year  = 2000 + parseInt(fecha.substr(0, 2), 10);
+    const month = parseInt(fecha.substr(2, 2), 10) - 1; // Date usa 0-11
+    const day   = parseInt(fecha.substr(4, 2), 10);
+    const hh    = parseInt(hora.substr(0, 2), 10);
+    const mm    = parseInt(hora.substr(2, 2), 10);
+    const ss    = parseInt(hora.substr(4, 2), 10);
+
+    const dt = new Date(Date.UTC(year, month, day, hh, mm, ss));
+    const ts = Math.floor(dt.getTime() / 1000); // segundos desde epoch
+
+    return this.toBase36(ts);
+  }
+
+  // ============================================================
+  // 2) Conversión numérica a base36 (sin dependencias externas)
+  // ============================================================
+  private toBase36(num: number): string {
+    return num.toString(36).toUpperCase();
+  }
+
+  // ============================================================
+  // 3) Decodificar base36 → Date (para auditoría/debug)
+  // ============================================================
+  base36ADate(codigo: string): Date {
+    const ts = parseInt(codigo.toLowerCase(), 36);
+    return new Date(ts * 1000);
+  }
+
+  // ============================================================
+  // 4) Función original modificada que ya usa base36
+  // ============================================================
   generarCodigoProducto(razonSocial: string): string {
     const iniciales = razonSocial
       .toUpperCase()
@@ -669,18 +723,23 @@ export class PublicacionComponent implements OnInit, OnDestroy {
       .slice(0, 5)
       .join('');
 
+    // Usar UTC para que sea consistente entre servidores/zonas
     const now = new Date();
 
-    const fecha = String(now.getFullYear()).slice(2)
-                + String(now.getMonth() + 1).padStart(2, '0')
-                + String(now.getDate()).padStart(2, '0');
+    const fecha = String(now.getUTCFullYear()).slice(2)
+                + String(now.getUTCMonth() + 1).padStart(2, '0')
+                + String(now.getUTCDate()).padStart(2, '0');
 
-    const hora  = String(now.getHours()).padStart(2, '0')
-                + String(now.getMinutes()).padStart(2, '0')
-                + String(now.getSeconds()).padStart(2, '0');
+    const hora  = String(now.getUTCHours()).padStart(2, '0')
+                + String(now.getUTCMinutes()).padStart(2, '0')
+                + String(now.getUTCSeconds()).padStart(2, '0');
 
-    return `${iniciales}-${fecha}-${hora}`;
+    const compacto = this.convertirFechaHoraABase36(`${fecha}-${hora}`);
+
+    return `${iniciales}-${compacto}`;
   }
+
+  //#endregion
 
 	
 }

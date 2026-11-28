@@ -2,166 +2,254 @@
     <br>
     <form autocomplete="off" [formGroup]="myForm">
         
-        <div class="form-row" *ngIf="userRole === 1"> 
+        <div *ngIf="userRole === 1"> 
 
-            <div class="col-md-2 col-sm-12 form-group">
-                <label for="selectedStartDate">Fecha inicial:</label>
-                <input 
-                type="date"
-                class="form-control" 
-                formControlName="fecha_inicio" 
-                id="selectedStartDate" />
+            <div class="form-row">
+
+                <div class="col-md-2 col-sm-12 offset-md-2 form-group">
+                    <label for="selectedStartDate">Fecha inicial:</label>
+                    <input 
+                    type="date"
+                    class="form-control" 
+                    formControlName="fecha_inicio" 
+                    id="selectedStartDate" />
+                </div>
+
+                <div class="col-md-2 col-sm-12 form-group">
+                    <label for="selectedEndDate">Fecha final:</label>
+                    <input 
+                    type="date"
+                    class="form-control" 
+                    formControlName="fecha_fin" 
+                    id="selectedEndDate" />
+                </div>
+
+                <div class="col-md-4 col-sm-12 form-group">
+                    <label class="form-control-label" for="tipo">Tipo:</label>
+                    <select
+                        class="form-control" id="tipo" 
+                        formControlName="tipo_catalogo" >
+                        <option value="plaza">Plaza del Vestido</option>
+                        <option value="general">General</option>
+                        <option value="girchop">Girchop</option>
+                    </select>
+                </div>
+
             </div>
 
-            <div class="col-md-2 col-sm-12 form-group">
-                <label for="selectedEndDate">Fecha final:</label>
-                <input 
-                type="date"
-                class="form-control" 
-                formControlName="fecha_fin" 
-                id="selectedEndDate" />
+            <!-- Campos exclusivos de Girchop -->
+            <div class="form-row" *ngIf="myForm.value.tipo_catalogo === 'girchop'">
+
+                <!-- Adicional -->
+                <div class="col-md-2 col-sm-12 offset-md-2 form-group">
+                <label class="form-control-label" for="adicional">Adicional al precio:</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="form-control"
+                    id="adicional"
+                    formControlName="adicional"
+                    placeholder="0">
+                </div>
+
+                <!-- Logo opcional -->
+                <div class="col-md-6 col-sm-12 form-group">
+                <label class="form-control-label" for="logo">Logo para portada (opcional):</label>
+                <input
+                    type="file"
+                    class="form-control"
+                    id="logo"
+                    accept="image/*"
+                    (change)="onLogoSelected($event)"
+                    #logoInput>
+
+                <div *ngIf="logoPreview" class="mt-2 d-flex align-items-center">
+                    <img [src]="logoPreview" alt="Vista previa del logo"
+                        style="max-height: 80px; max-width: 160px; border: 1px solid #ddd; border-radius: 4px; padding: 4px;">
+                    <button type="button" class="btn btn-tn btn-sm btn-outline-danger ml-2"
+                            (click)="quitarLogo(logoInput)">
+                    Quitar
+                    </button>
+                </div>
+                </div>
+
             </div>
 
-            <div class="col-md-4 col-sm-12 form-group">
-                <label class="form-control-label" for="tipo">Tipo:</label>
-                <select
-                    class="form-control" id="tipo" 
-                    formControlName="tipo_catalogo" >
-                    <option value="plaza">Plaza del Vestido</option>
-                    <option value="general">General</option>
-                    <option value="girchop">Girchop</option>
-                </select>
-            </div>
-
-            <div class="col-md-4 col-sm-12">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="form-group">
-                            <label class="form-control-label" for="input-supplier_razon_social">Proveedor</label>
-                            <input type="text" 
-                            id="input-supplier_razon_social" 
-                            class="form-control" 
-                            placeholder="Buscar proveedor..." 
-                            formControlName="supplier_razon_social" 
-                            (focus)="mostrarAutocompletado()"
-                            (blur)="ocultarAutocompletado()"
-                            (click)="inputSupplier.select()"
-                            #inputSupplier>
+            <div class="form-row">
+                <div class="col-md-4 col-sm-12 offset-md-2">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-control-label" for="input-supplier_razon_social">Proveedor</label>
+                                <input type="text" 
+                                id="input-supplier_razon_social" 
+                                class="form-control" 
+                                placeholder="Buscar proveedor..." 
+                                formControlName="supplier_razon_social" 
+                                (focus)="mostrarAutocompletado()"
+                                (blur)="ocultarAutocompletado()"
+                                (click)="inputSupplier.select()"
+                                #inputSupplier>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-12" *ngIf="suppliersFiltrados.length > 0 && showDropdown">
-                        <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: 2px;">
-                            <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
-                            <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
-                                -- Selecciona una opción --
-                            </li>
-                            
-                            <li *ngFor="let item of suppliersFiltrados" 
-                                class="list-group-item list-group-item-action py-2"
-                                (mousedown)="seleccionarSupplier(item)" 
-                                style="cursor: pointer;">
-                                <div class="flex-grow-1">
-                                <div class="font-weight-bold text-dark">{{ item.razon_social }}</div>
-                                <small class="text-muted">
-                                    {{ item.categoria || 'Sin Categoría' }}
-                                </small>
-                                </div>
-                            </li>
-                            </ul>
+                        <div class="col-12" *ngIf="suppliersFiltrados.length > 0 && showDropdown">
+                            <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: 2px;">
+                                <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
+                                <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
+                                    -- Selecciona una opción --
+                                </li>
+                                
+                                <li *ngFor="let item of suppliersFiltrados" 
+                                    class="list-group-item list-group-item-action py-2"
+                                    (mousedown)="seleccionarSupplier(item)" 
+                                    style="cursor: pointer;">
+                                    <div class="flex-grow-1">
+                                    <div class="font-weight-bold text-dark">{{ item.razon_social }}</div>
+                                    <small class="text-muted">
+                                        {{ item.categoria || 'Sin Categoría' }}
+                                    </small>
+                                    </div>
+                                </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-4 col-sm-12 form-group">
-                <label class="form-control-label" for="userIdSel">Vendedor:</label>
-                <select
-                    class="form-control" id="userIdSel" 
-                    formControlName="user_id" >
-                    <option value="1">Mi Catálogo (Admin)</option>
-                    <option value="0">Todos los Usuarios</option>
-                    <option *ngFor="let emp of empleados" [value]="emp.id">
-                        {{ emp.nombre }}
-                    </option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="form-row" *ngIf="userRole !== 1"> 
-
-            <div class="col-md-2 col-sm-12 form-group">
-                <label for="selectedStartDate">Fecha inicial:</label>
-                <input 
-                type="date"
-                class="form-control" 
-                formControlName="fecha_inicio" 
-                id="selectedStartDate" />
-            </div>
-
-            <div class="col-md-2 col-sm-12 form-group">
-                <label for="selectedEndDate">Fecha final:</label>
-                <input 
-                type="date"
-                class="form-control" 
-                formControlName="fecha_fin" 
-                id="selectedEndDate" />
-            </div>
-
-            <div class="col-md-4 col-sm-12 form-group">
-                <label class="form-control-label" for="tipo">Tipo:</label>
-                <select
-                    class="form-control" id="tipo" 
-                    formControlName="tipo_catalogo" >
-                    <option value="plaza">Plaza del Vestido</option>
-                    <option value="general">General</option>
-                    <option value="girchop">Girchop</option>
-                </select>
-            </div>
-
-            <div class="col-md-4 col-sm-12">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="form-group">
-                            <label class="form-control-label" for="input-supplier_razon_social">Proveedor</label>
-                            <input type="text" 
-                            id="input-supplier_razon_social" 
-                            class="form-control" 
-                            placeholder="Buscar proveedor..." 
-                            formControlName="supplier_razon_social" 
-                            (focus)="mostrarAutocompletado()"
-                            (blur)="ocultarAutocompletado()"
-                            (click)="inputSupplier.select()"
-                            #inputSupplier>
-                        </div>
-                    </div>
-                    <div class="col-12" *ngIf="suppliersFiltrados.length > 0 && showDropdown">
-                        <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: 2px;">
-                            <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
-                            <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
-                                -- Selecciona una opción --
-                            </li>
-                            
-                            <li *ngFor="let item of suppliersFiltrados" 
-                                class="list-group-item list-group-item-action py-2"
-                                (mousedown)="seleccionarSupplier(item)" 
-                                style="cursor: pointer;">
-                                <div class="flex-grow-1">
-                                <div class="font-weight-bold text-dark">{{ item.razon_social }}</div>
-                                <small class="text-muted">
-                                    {{ item.categoria || 'Sin Categoría' }}
-                                </small>
-                                </div>
-                            </li>
-                            </ul>
-                        </div>
-                    </div>
+                <div class="col-md-4 col-sm-12 form-group">
+                    <label class="form-control-label" for="userIdSel">Vendedor:</label>
+                    <select
+                        class="form-control" id="userIdSel" 
+                        formControlName="user_id" >
+                        <option value="1">Mi Catálogo (Admin)</option>
+                        <option value="0">Todos los Usuarios</option>
+                        <option *ngFor="let emp of empleados" [value]="emp.id">
+                            {{ emp.nombre }}
+                        </option>
+                    </select>
                 </div>
             </div>
 
         </div>
 
-        <div class="row justify-content-center">
+        <div *ngIf="userRole !== 1"> 
+
+            <div class="form-row">
+                <div class="col-md-2 col-sm-12 offset-md-2 form-group">
+                    <label for="selectedStartDate">Fecha inicial:</label>
+                    <input 
+                    type="date"
+                    class="form-control" 
+                    formControlName="fecha_inicio" 
+                    id="selectedStartDate" />
+                </div>
+
+                <div class="col-md-2 col-sm-12 form-group">
+                    <label for="selectedEndDate">Fecha final:</label>
+                    <input 
+                    type="date"
+                    class="form-control" 
+                    formControlName="fecha_fin" 
+                    id="selectedEndDate" />
+                </div>
+
+                <div class="col-md-4 col-sm-12 form-group">
+                    <label class="form-control-label" for="tipo">Tipo:</label>
+                    <select
+                        class="form-control" id="tipo" 
+                        formControlName="tipo_catalogo" >
+                        <option value="plaza">Plaza del Vestido</option>
+                        <option value="general">General</option>
+                        <option value="girchop">Girchop</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Campos exclusivos de Girchop -->
+            <div class="form-row" *ngIf="myForm.value.tipo_catalogo === 'girchop'">
+
+                <!-- Adicional -->
+                <div class="col-md-2 col-sm-12 offset-md-2 form-group">
+                <label class="form-control-label" for="adicional">Adicional al precio:</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="form-control"
+                    id="adicional"
+                    formControlName="adicional"
+                    placeholder="0">
+                </div>
+
+                <!-- Logo opcional -->
+                <div class="col-md-6 col-sm-12 form-group">
+                <label class="form-control-label" for="logo">Logo para portada (opcional):</label>
+                <input
+                    type="file"
+                    class="form-control"
+                    id="logo"
+                    accept="image/*"
+                    (change)="onLogoSelected($event)"
+                    #logoInput>
+
+                <div *ngIf="logoPreview" class="mt-2 d-flex align-items-center">
+                    <img [src]="logoPreview" alt="Vista previa del logo"
+                        style="max-height: 80px; max-width: 160px; border: 1px solid #ddd; border-radius: 4px; padding: 4px;">
+                    <button type="button" class="btn btn-tn btn-sm btn-outline-danger ml-2"
+                            (click)="quitarLogo(logoInput)">
+                    Quitar
+                    </button>
+                </div>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+                <div class="col-md-4 col-sm-12 offset-md-2">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-control-label" for="input-supplier_razon_social">Proveedor</label>
+                                <input type="text" 
+                                id="input-supplier_razon_social" 
+                                class="form-control" 
+                                placeholder="Buscar proveedor..." 
+                                formControlName="supplier_razon_social" 
+                                (focus)="mostrarAutocompletado()"
+                                (blur)="ocultarAutocompletado()"
+                                (click)="inputSupplier.select()"
+                                #inputSupplier>
+                            </div>
+                        </div>
+                        <div class="col-12" *ngIf="suppliersFiltrados.length > 0 && showDropdown">
+                            <div class="card shadow-sm position-absolute" style="z-index: 1000; width: 95%; margin-top: 2px;">
+                                <ul class="list-group list-group-flush p-0" style="max-height: 200px; overflow-y: auto; margin-bottom: 0;">
+                                <li class="list-group-item disabled py-1 text-muted" style="font-size: 0.85rem;">
+                                    -- Selecciona una opción --
+                                </li>
+                                
+                                <li *ngFor="let item of suppliersFiltrados" 
+                                    class="list-group-item list-group-item-action py-2"
+                                    (mousedown)="seleccionarSupplier(item)" 
+                                    style="cursor: pointer;">
+                                    <div class="flex-grow-1">
+                                    <div class="font-weight-bold text-dark">{{ item.razon_social }}</div>
+                                    <small class="text-muted">
+                                        {{ item.categoria || 'Sin Categoría' }}
+                                    </small>
+                                    </div>
+                                </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row justify-content-center mt-3">
             <div class="col-md-2 col-sm-12 form-group d-flex align-items-end">
                 <button class="btn btn-primary btn-block btn-tn" (click)="generarCatalogo()">
                     Generar

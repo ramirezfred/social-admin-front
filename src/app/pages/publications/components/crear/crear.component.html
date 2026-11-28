@@ -3,8 +3,10 @@
 <!-- ===================== MODO DINÁMICO ===================== -->
 <form autocomplete="off" [formGroup]="formDinamico" *ngIf="modoDinamico">
 
-  <!-- Proveedor -->
+  
   <div class="row">
+
+    <!-- Proveedor -->
     <div class="col-md-6 col-sm-12">
       <div class="form-group">
         <label class="form-control-label">Proveedor</label>
@@ -44,15 +46,11 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <br>
-
-  <!-- Producto -->
-  <!-- <div class="row">
+    <!-- Producto -->
     <div class="col-md-6 col-sm-12">
       <div class="form-group">
-        <label class="form-control-label">Producto</label>
+        <label class="form-control-label">Título</label>
         <input type="text"
           class="form-control"
           placeholder="Ej. Sudadera deportiva"
@@ -63,7 +61,7 @@
         </small>
       </div>
     </div>
-  </div> -->
+  </div>
 
   <!-- <div class="row" *ngIf="codigoGenerado">
     <div class="col-md-6 col-sm-12">

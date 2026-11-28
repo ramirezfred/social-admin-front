@@ -19,6 +19,7 @@ export interface Supplier {
 export interface Publication {
   id?: number;
   supplier_id: number;
+  producto: string;
   texto: string;
   aprobada: boolean;
   estado: 'borrador' | 'publicada';

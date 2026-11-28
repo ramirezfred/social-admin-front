@@ -71,6 +71,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
 
   bandera_init = false;
 
+  logoPreview: string | ArrayBuffer | null = null;
+  logoFile: File | null = null;
+
   constructor(
       private modalService: NgbModal,
       private toasterService: ToasterService,
@@ -199,20 +202,35 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     
     var that = this;
 
-    let params = new URLSearchParams();
+    const formData = new FormData();
 
-    // Solo agrega al query string si el filtro tiene valor
-    if (this.myForm.value.fecha_inicio) params.append('fecha_inicio', this.myForm.value.fecha_inicio);
-    if (this.myForm.value.fecha_fin)    params.append('fecha_fin', this.myForm.value.fecha_fin);
-    if (this.myForm.value.supplier_id)  params.append('supplier_id', this.myForm.value.supplier_id);
-    if (this.myForm.value.tipo_catalogo) params.append('tipo_catalogo', this.myForm.value.tipo_catalogo);
+    // Campos base
+    if (this.myForm.value.fecha_inicio) formData.append('fecha_inicio', this.myForm.value.fecha_inicio);
+    if (this.myForm.value.fecha_fin)    formData.append('fecha_fin', this.myForm.value.fecha_fin);
+    if (this.myForm.value.supplier_id)  formData.append('supplier_id', this.myForm.value.supplier_id);
+    if (this.myForm.value.tipo_catalogo) formData.append('tipo_catalogo', this.myForm.value.tipo_catalogo);
 
-    let userId = Number(this.myForm.value.user_id);
-    if(userId !== 0){
-      params.append('user_id', String(userId));
+    const userId = Number(this.myForm.value.user_id);
+    if (userId !== 0) {
+      formData.append('user_id', String(userId));
     }
 
-    this.api_serv.getQuery(`plaza_vestido/publications/crear/catalogo?${params.toString()}`)
+    // Solo cuando es girchop enviamos logo y adicional
+    if (this.myForm.value.tipo_catalogo === 'girchop') {
+      const rawAdicional = this.myForm.value.adicional;
+      const adicionalVal =
+        (rawAdicional === null || rawAdicional === undefined || rawAdicional === '')
+          ? 0
+          : Number(rawAdicional);
+
+      formData.append('adicional', String(adicionalVal));
+
+      if (this.logoFile) {
+        formData.append('logo', this.logoFile, this.logoFile.name);
+      }
+    }
+
+    this.api_serv.postQueryUpload(`plaza_vestido/publications/crear/catalogo`, formData)
     .subscribe({
       next(response : any) {
         console.log(response);
@@ -243,7 +261,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       fecha_inicio: ['', Validators.required], 
       fecha_fin: ['', Validators.required],
       user_id: [this.userIdSel, Validators.required],
-      tipo_catalogo: ['plaza', Validators.required] // por defecto plaza
+      tipo_catalogo: ['plaza', Validators.required], // por defecto plaza
+      adicional: [0],          // NUEVO
+      logo: [null]
 
     }); 
   
@@ -315,8 +335,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
 
   limpiar(){
     this.setFechasPorDefecto();
-
     this.suppliersFiltrados = [];
+    this.logoFile = null;
+    this.logoPreview = null;
 
     if(this.userRole === 1){ // admin
 
@@ -324,7 +345,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
         supplier_id: '',
         supplier_razon_social: '',
         user_id: '1', // por defecto admin
-        tipo_catalogo: 'plaza' // por defecto plaza
+        tipo_catalogo: 'plaza', // por defecto plaza
+        adicional: 0,
+        logo: null
       }, { emitEvent: false }); // importante
 
     }else{ // vendedor
@@ -332,7 +355,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       this.myForm.patchValue({
         supplier_id: '',
         supplier_razon_social: '',
-        tipo_catalogo: 'plaza' // por defecto plaza
+        tipo_catalogo: 'plaza', // por defecto plaza
+        adicional: 0,
+        logo: null
       }, { emitEvent: false }); // importante
 
     }
@@ -361,6 +386,30 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       }
     });
 
+  }
+
+  // ---- Logotipo
+  onLogoSelected(event: any): void {
+    const file: File = event.target.files && event.target.files[0];
+    if (!file) {
+      this.logoFile = null;
+      this.logoPreview = null;
+      this.myForm.patchValue({ logo: null });
+      return;
+    }
+    this.logoFile = file;
+    this.myForm.patchValue({ logo: file });
+
+    const reader = new FileReader();
+    reader.onload = () => { this.logoPreview = reader.result; };
+    reader.readAsDataURL(file);
+  }
+
+  quitarLogo(inputFile: HTMLInputElement): void {
+    this.logoFile = null;
+    this.logoPreview = null;
+    this.myForm.patchValue({ logo: null });
+    if (inputFile) inputFile.value = '';
   }
 
 }

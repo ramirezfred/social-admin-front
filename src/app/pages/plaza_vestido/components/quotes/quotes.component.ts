@@ -167,6 +167,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
   showModelosDropdown = false;
   listaTallas: string[] = [];
   listaColores: string[] = [];
+  tituloProducto: string | null = null;
 
   showTallasDropdown = false;
   showColoresDropdown = false;
@@ -700,6 +701,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
           
           this.listaTallas = [];
           this.listaColores = [];
+          this.tituloProducto = null;
 
           if (valor && valor.length >= 1) {
             this.buscarModeloPorCodigo(valor);
@@ -738,6 +740,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
     this.listaTallas = [];
     this.listaColores = [];
+    this.tituloProducto = null;
     this.modelosFiltrados = [];
     this.showModelosDropdown = false;
     this.showTallasDropdown = false;
@@ -976,6 +979,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
 
     this.listaTallas = [];
     this.listaColores = [];
+    this.tituloProducto = null;
     this.modelosFiltrados = [];
     this.showModelosDropdown = false;
     this.showTallasDropdown = false;
@@ -1068,6 +1072,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
     
     this.listaTallas = [];
     this.listaColores = [];
+    this.tituloProducto = null;
 
     var that = this;
     this.api_serv.getQuery(`plaza_vestido/publications/${publicationId}/publicacion/normal`)
@@ -1089,6 +1094,7 @@ export class QuotesComponent implements OnInit, OnDestroy {
             // Cargar arreglos de tallas y colores
             that.listaTallas = pub.tallas || [];
             that.listaColores = pub.colores || [];
+            that.tituloProducto = pub.producto || null;
           }
         },
         error(msg) {

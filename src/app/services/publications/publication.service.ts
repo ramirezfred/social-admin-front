@@ -103,6 +103,7 @@ export class PublicationService implements OnDestroy {
     supplierId: number,
     supplierRazonSocial: string,
     texto: string,
+    producto: string,
     archivos: File[]
   ): Promise<'api' | 'local'> {
 
@@ -112,6 +113,7 @@ export class PublicationService implements OnDestroy {
       supplier_id           : supplierId,
       supplier_razon_social : supplierRazonSocial,
       texto                 : texto,
+      producto              : producto,
       imagenes              : archivos,
     });
 
@@ -146,6 +148,7 @@ export class PublicationService implements OnDestroy {
     publicationId: number,
     supplierId: number,
     texto: string,
+    producto: string,
     archivos: any[]
   ): Promise<any> {
 
@@ -154,6 +157,7 @@ export class PublicationService implements OnDestroy {
       const fd = new FormData();
       fd.append('supplier_id', String(supplierId));
       fd.append('texto', texto);
+      fd.append('producto', producto);
       
       // Añadir imágenes
       // Recorremos el arreglo y los agregamos al FormData
@@ -199,6 +203,7 @@ export class PublicationService implements OnDestroy {
       fd.append('user_id', String(pub.user_id));
       fd.append('supplier_id', String(pub.supplier_id));
       fd.append('texto', pub.texto);
+      fd.append('producto', pub.producto);
       
       // Añadir imágenes si existen
       if (pub.imagenes && pub.imagenes.length > 0) {
@@ -269,6 +274,7 @@ export class PublicationService implements OnDestroy {
           fd.append('user_id', String(pub.user_id));
           fd.append('supplier_id', String(pub.supplier_id));
           fd.append('texto', pub.texto);
+          fd.append('producto', pub.producto);
           // pub.imagenes.forEach((blob: Blob, index: number) => {
           //   const file = new File([blob], `img_${index}.jpg`, { type: blob.type });
           //   fd.append('images[]', file);

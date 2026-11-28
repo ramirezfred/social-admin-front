@@ -72,6 +72,7 @@ export class OfflineQueueService {
     supplier_id: number,
     supplier_razon_social: string,
     texto: string,
+    producto: string,
     imagenes: File[],
   }): Promise<string> {
 
