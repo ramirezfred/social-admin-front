@@ -135,4 +135,42 @@
 
   }
 
+  .img-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+
+    .download-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 4px 8px;
+      border-radius: 50%;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+      background-color: rgba(0, 0, 0, 0.65);
+      border: none;
+      color: #fff;
+      line-height: 1;
+
+      &:hover {
+        opacity: 1;
+        background-color: rgba(0, 0, 0, 0.85);
+      }
+
+      i {
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  /* En móviles el botón siempre visible y un poco más grande para el dedo */
+  @media (max-width: 575.98px) {
+    .img-wrapper .download-btn {
+      top: 4px;
+      right: 4px;
+      padding: 6px 9px;
+    }
+  }
+
 }

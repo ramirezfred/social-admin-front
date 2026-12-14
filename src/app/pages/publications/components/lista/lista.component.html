@@ -54,9 +54,18 @@
     </div>
     <br>
     <div class="row">
-      <div *ngFor="let img of publicacionActual?.images" class="col-6 col-md-2"
+      <div *ngFor="let img of publicacionActual?.images; let i = index" class="col-6 col-md-2"
         style="margin-bottom: 10px;">
-        <img [src]="img.url" style="width: 100%; border-radius: 4px;">
+        <div class="img-wrapper">
+          <img [src]="img.url" style="width: 100%; border-radius: 4px; display: block;">
+          <button
+            type="button"
+            class="btn btn-sm btn-dark download-btn"
+            title="Descargar imagen"
+            (click)="descargarImagen(img.url, i)">
+            <i class="fa fa-download"></i>
+          </button>
+        </div>
       </div>
     </div>
     <br>

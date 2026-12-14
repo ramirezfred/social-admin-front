@@ -456,6 +456,8 @@ export class ListaComponent implements OnInit {
           that.loading = false; // Quitamos el loading antes del share
           that.compartiendo = true;
 
+          // const textoCompartir = that.construirTexto(response.texto, response.producto);
+
           // 2. LLAMAR A SHARE INMEDIATAMENTE
           // Esto mantiene la activación del usuario activa
           await nav.share({
@@ -576,4 +578,139 @@ export class ListaComponent implements OnInit {
       }
     });
   }
+
+  construirTexto(textoOriginal: string, producto: string): string {
+    // Normalizamos saltos de línea
+    const texto = textoOriginal.replace(/\r\n/g, '\n');
+
+    // Proveedor
+    const proveedorMatch = texto.match(/Proveedor\s+\*(.+?)\*/);
+    const proveedor = proveedorMatch ? proveedorMatch[1].trim() : '';
+
+    // Código
+    const codigoMatch = texto.match(/\*([A-Z]{2,}-[A-Z0-9]+)\*/);
+    const codigo = codigoMatch ? codigoMatch[1].trim() : '';
+
+    // Tallas
+    const tallasMatch = texto.match(/🔖\s*\*?Tallas disponibles\*?\s*\n([\s\S]*?)\n\s*\n🎨/);
+    const tallas = tallasMatch
+      ? tallasMatch[1].split('\n').map(t => t.trim()).filter(Boolean)
+      : [];
+
+    // Colores
+    const coloresMatch = texto.match(/🎨\s*\*?Colores disponibles\*?\s*\n([\s\S]*?)\n\s*\nPrecio/);
+    const colores = coloresMatch
+      ? coloresMatch[1].split('\n').map(c => c.trim()).filter(Boolean)
+      : [];
+
+    // Precio
+    const precioMatch = texto.match(/Precio\s*\*?\$([\d.,]+)\s*MX\.?\*?/i);
+    const precio = precioMatch ? precioMatch[1].trim() : '';
+
+    // Armamos el nuevo texto
+    const lineas: string[] = [];
+
+    lineas.push(`Proveedor *${proveedor}*`);
+    lineas.push('');
+
+    if (producto && producto.trim()) {
+      lineas.push(`*${producto.trim()}*`);
+      lineas.push('');
+    }
+
+    if (codigo) {
+      lineas.push(`🔖 *Código:* ${codigo}`);
+      lineas.push('');
+    }
+
+    if (tallas.length) {
+      lineas.push('📏 *Talla' + (tallas.length > 1 ? 's disponibles:*' : ' disponible:*'));
+      tallas.forEach(t => lineas.push(` ${t}`));
+      lineas.push('');
+    }
+
+    if (colores.length) {
+      lineas.push('🎨 *Colores:*');
+      colores.forEach(c => lineas.push(` ${c}`));
+      lineas.push('');
+    }
+
+    if (precio) {
+      lineas.push(`💰 *Precio de mayoreo:* $${precio} MXN c/u`);
+      lineas.push('');
+    }
+
+    lineas.push('📦 *Envíos a toda la República Mexicana* con costo adicional.');
+    lineas.push('📍 *Entrega GRATIS* al recibir en *Tulancingo, Hidalgo*, en *Plaza del Vestido*.');
+    // lineas.push('');
+    // lineas.push('Los productos pueden presentar variaciones en colores y detalles.');
+
+    return lineas.join('\n');
+  }
+
+  
+  async descargarImagen(url: string, index: number): Promise<void> {
+    try {
+      this.loading = true;
+
+      // 1. Obtener el blob (sirve para URLs remotas y data URLs base64)
+      const res = await fetch(url);
+      const blob = await res.blob();
+
+      // Detectar extensión según el mime type
+      const ext = this.obtenerExtensionDesdeMime(blob.type);
+      const nombreArchivo = `imagen_${index + 1}.${ext}`;
+      const file = new File([blob], nombreArchivo, { type: blob.type });
+
+      // 2. Si el navegador soporta compartir archivos (móvil),
+      //    ofrecer guardar en galería / WhatsApp / etc.
+      const nav = navigator as any;
+      // if (nav.canShare && nav.canShare({ files: [file] })) {
+      //   try {
+      //     await nav.share({
+      //       files: [file],
+      //       title: nombreArchivo
+      //     });
+      //     this.loading = false;
+      //     return;
+      //   } catch (err) {
+      //     // SIN anotación de tipo (TypeScript 2.x no lo permite)
+      //     const e = err as any;
+      //     // Si el usuario cancela, no hacemos fallback a descarga
+      //     if (e && e.name === 'AbortError') {
+      //       this.loading = false;
+      //       return;
+      //     }
+      //     // Si falla el share, seguimos con descarga clásica
+      //   }
+      // }
+
+      // 3. Descarga clásica vía <a download> (desktop y móviles sin share)
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+
+      this.loading = false;
+    } catch (err) {
+      // También sin anotación de tipo
+      this.loading = false;
+      this.showToast('error', 'Error!', 'No se pudo descargar la imagen.');
+      console.error(err);
+    }
+  }
+
+  private obtenerExtensionDesdeMime(mime: string): string {
+    if (!mime) { return 'jpg'; }
+    if (mime.includes('jpeg')) { return 'jpg'; }
+    if (mime.includes('png'))  { return 'png'; }
+    if (mime.includes('webp')) { return 'webp'; }
+    if (mime.includes('gif'))  { return 'gif'; }
+    return 'jpg';
+  }
+
 }
